@@ -91,12 +91,14 @@ async function run(){
   furniture(world)
   scene.add(world)
   const space=await prepare(world,loader.progress,winter,quality)
-  const sky=lighting(scene,camera,renderer,space.grid,winter,quality)
-  loader.progress(80,'正在铺设林下植被与校园街景…',{stage:'build',pct:.66,ceiling:85})
+  loader.progress(72,'正在初始化天空与水景环境…',{stage:'build',pct:.84,stepPct:.84,ceiling:74})
   await waitFrame()
+  const sky=lighting(scene,camera,renderer,space.grid,winter,quality)
 
   const audio=sound()
   const nature=landscape(scene,space,data,winter,camera,quality),rain=winter?null:rainfall(scene,space,quality)
+  loader.progress(74,'正在种植校园行道树林…',{stage:'build',pct:.9,stepPct:.9,ceiling:76})
+  await waitFrame()
   plantWood(scene,space,winter,wet,wind,quality)
   winter?.install(scene,space,camera,quality)
   const photos=winterPack?await Promise.all([winterPack.front,winterPack.desk].map(uri=>new T.TextureLoader().loadAsync(uri))):null
@@ -105,7 +107,7 @@ async function run(){
   const shoots=enableVisibility(scene,camera,renderer,space.sight,!winter,quality)
   const rainPalms=winter?null:branchSnow(scene,{snow:TSL.uniform(0)},()=>{},space.sites,true,quality)
 
-  loader.progress(86,winter?'正在点亮冬日校园灯光…':'正在布置步道与校园人物…',{stage:'build',pct:.80,ceiling:91})
+  loader.progress(76,winter?'正在点亮冬日校园灯光…':'正在布置步道与校园人物…',{stage:'build',pct:.96,stepPct:.96,ceiling:77})
   await waitFrame()
   const people=winter?null:crowd(scene,hero,space,data,quality)
   const actor=player(scene,camera,hero,space,audio,loadCharacter)
@@ -154,11 +156,24 @@ async function run(){
   }
 
   const ui=controls({actor,sky,audio,camera,data,winter,canvas,deviceLabel,quality,qualitySource,onQualityChange})
-  loader.progress(92,'正在编译首帧光影与反射…',{stage:'build',pct:.90,ceiling:99})
-  await waitFrame()
   ui.update(0,60)
+  loader.progress(78,'正在扫描场景光影着色器…',{stage:'compile',pct:.02,stepPct:.02,ceiling:80})
+  await waitFrame()
+  let lastCompilePaint=0
+  await sky.compile(({loaded,total})=>{
+    const now=performance.now()
+    const done=total>0&&loaded>=total
+    if(!done&&now-lastCompilePaint<50)return
+    lastCompilePaint=now
+    const r=total>0?Math.min(1,loaded/total):1
+    const overall=78+Math.round(r*16)
+    const msg=total>0?`正在编译光影着色器 (${loaded} / ${total} · ${Math.round(r*100)}%)`:'正在编译光影着色器…'
+    loader.progress(overall,msg,{stage:'compile',pct:.05+r*.80,stepPct:r,ceiling:Math.min(95,overall+2),busyHint:'驱动编译中'})
+  })
+  loader.progress(95,'正在渲染首帧阴影与后期光影…',{stage:'compile',pct:.90,stepPct:.92,ceiling:99,busyHint:'首帧渲染中'})
+  await waitFrame()
   sky.render(0)
-  loader.progress(100,'合浦师范 · 加载完成',{stage:'build',pct:1})
+  loader.progress(100,'合浦师范 · 加载完成',{stage:'compile',pct:1,stepPct:1})
   await waitFrame()
   loader.finish()
 

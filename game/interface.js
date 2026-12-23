@@ -195,10 +195,12 @@ export function createLoader(isWinter){
       <div class="loader-telemetry" id="loader-telemetry">
         <div class="loader-pct"><span id="loader-num">0</span><small>%</small></div>
         <div class="loader-status" id="loader-status"><span class="loader-status-dot" aria-hidden="true"></span><span id="loader-msg">正在准备三维校园…</span></div>
+        <div class="loader-step-bar" aria-hidden="true"><i id="loader-step-fill"></i></div>
         <div class="loader-stages" role="group" aria-label="加载阶段进度">
           <div class="lstage active" id="st-download"><span class="lstage-dot"></span><span class="lstage-name">读取</span><strong class="lstage-val" id="val-download">0%</strong></div>
           <div class="lstage" id="st-decompress"><span class="lstage-dot"></span><span class="lstage-name">解码</span><strong class="lstage-val" id="val-decompress">0%</strong></div>
           <div class="lstage" id="st-build"><span class="lstage-dot"></span><span class="lstage-name">构建</span><strong class="lstage-val" id="val-build">0%</strong></div>
+          <div class="lstage" id="st-compile"><span class="lstage-dot"></span><span class="lstage-name">编译</span><strong class="lstage-val" id="val-compile">0%</strong></div>
         </div>
         <div class="loader-stats" id="loader-stats">
           <span>建筑 <b id="cnt-b">0</b>/<i id="tot-b">--</i></span>
@@ -213,13 +215,40 @@ export function createLoader(isWinter){
 
   const state={
     running:true,rafId:0,sweepDeg:0,targetOverall:.02,ceilingOverall:.06,displayOverall:0,
-    activeStage:'download',
-    stages:{download:0,decompress:0,build:0},
+    activeStage:'download',stepPct:.02,baseMsg:'正在准备三维校园…',busyHint:'',lastUpdateAt:performance.now(),lastBusySec:0,
+    stages:{download:0,decompress:0,build:0,compile:0},
     blueprintReady:false,buildingEls:[],spotItems:[],
     totalBuildings:0,totalTrees:0,totalSpots:0,litBuildings:0,litSpots:0,
     pingTimer:0,
   }
-  const msgEl=$('#loader-msg')
+  const msgEl=$('#loader-msg'),stepFillEl=$('#loader-step-fill')
+  const arcEl=$('#loader-arc'),sweepEl=$('#loader-sweep'),numEl=$('#loader-num')
+  const circum=2*Math.PI*122
+  arcEl.style.strokeDasharray=circum.toFixed(1)
+  arcEl.style.strokeDashoffset=circum.toFixed(1)
+
+  function syncVisuals(p){
+    numEl.textContent=String(Math.round(p*100))
+    arcEl.style.strokeDashoffset=(circum*(1-p)).toFixed(1)
+    if(stepFillEl)stepFillEl.style.transform=`scaleX(${Math.max(.02,Math.min(1,state.stepPct)).toFixed(4)})`
+    if(state.blueprintReady){
+      $('#lr-terrain').style.opacity=String(Math.min(1,p/.24))
+      $('#lr-roads').style.opacity=String(Math.max(0,Math.min(1,(p-.18)/.28)))
+      const targetB=Math.round(Math.max(0,Math.min(1,(p-.28)/.34))*state.totalBuildings)
+      if(targetB!==state.litBuildings){
+        for(let i=state.litBuildings;i<targetB;i++)state.buildingEls[i]?.classList.add('lit')
+        state.litBuildings=targetB
+        $('#cnt-b').textContent=String(targetB)
+      }
+      $('#cnt-t').textContent=String(Math.round(Math.max(0,Math.min(1,(p-.44)/.30))*state.totalTrees))
+      const targetS=Math.round(Math.max(0,Math.min(1,(p-.50)/.25))*state.totalSpots)
+      if(targetS!==state.litSpots){
+        for(let i=state.litSpots;i<targetS;i++)state.spotItems[i]?.el?.classList.add('lit')
+        state.litSpots=targetS
+        $('#cnt-s').textContent=String(targetS)
+      }
+    }
+  }
 
   function spawnSonarWave(clientX,clientY,accent=false){
     const layer=$('#loader-sonar')
@@ -292,30 +321,50 @@ export function createLoader(isWinter){
   function progress(n,msg,meta){
     const ratio=Math.max(0,Math.min(1,(Number(n)||0)/100))
     state.targetOverall=Math.max(state.targetOverall,ratio)
+    // Sync displayOverall immediately on stage milestones so the painted frame never lags behind the pill.
+    state.displayOverall=Math.max(state.displayOverall,ratio)
     const ceil=meta?.ceiling!=null?Math.max(state.targetOverall,Math.min(.99,meta.ceiling/100)):Math.min(.99,state.targetOverall+.03)
     state.ceilingOverall=Math.max(state.targetOverall,ceil)
-    if(msg&&msgEl)msgEl.textContent=msg
+    if(msg){
+      state.baseMsg=msg
+      state.busyHint=meta?.busyHint||''
+      state.lastUpdateAt=performance.now()
+      state.lastBusySec=0
+      if(msgEl)msgEl.textContent=msg
+    }
     if(meta?.stage){
       state.activeStage=meta.stage
       const p=Math.max(0,Math.min(1,meta.pct??0))
       if(meta.stage==='download')state.stages.download=Math.max(state.stages.download,p)
       else if(meta.stage==='decompress'){state.stages.download=1;state.stages.decompress=Math.max(state.stages.decompress,p)}
       else if(meta.stage==='build'){state.stages.download=1;state.stages.decompress=1;state.stages.build=Math.max(state.stages.build,p)}
-    }else if(ratio<.28){
+      else if(meta.stage==='compile'){state.stages.download=1;state.stages.decompress=1;state.stages.build=1;state.stages.compile=Math.max(state.stages.compile,p)}
+      state.stepPct=meta.stepPct!=null?Math.max(0,Math.min(1,meta.stepPct)):p
+    }else if(ratio<.25){
       state.activeStage='download'
-      state.stages.download=Math.max(state.stages.download,ratio/.28)
-    }else if(ratio<.5){
+      state.stages.download=Math.max(state.stages.download,ratio/.25)
+      state.stepPct=state.stages.download
+    }else if(ratio<.44){
       state.activeStage='decompress'
       state.stages.download=1
-      state.stages.decompress=Math.max(state.stages.decompress,(ratio-.28)/.22)
-    }else{
+      state.stages.decompress=Math.max(state.stages.decompress,(ratio-.25)/.19)
+      state.stepPct=state.stages.decompress
+    }else if(ratio<.77){
       state.activeStage='build'
       state.stages.download=1;state.stages.decompress=1
-      state.stages.build=Math.max(state.stages.build,(ratio-.5)/.5)
+      state.stages.build=Math.max(state.stages.build,(ratio-.44)/.33)
+      state.stepPct=state.stages.build
+    }else{
+      state.activeStage='compile'
+      state.stages.download=1;state.stages.decompress=1;state.stages.build=1
+      state.stages.compile=Math.max(state.stages.compile,(ratio-.77)/.23)
+      state.stepPct=state.stages.compile
     }
     updateStagePill('download',state.stages.download)
     updateStagePill('decompress',state.stages.decompress)
     updateStagePill('build',state.stages.build)
+    updateStagePill('compile',state.stages.compile)
+    syncVisuals(state.displayOverall)
   }
 
   wrap.addEventListener('pointerdown',e=>{
@@ -338,11 +387,6 @@ export function createLoader(isWinter){
     if(hit)flashPing(hit.name,hit.el)
   })
 
-  const arcEl=$('#loader-arc'),sweepEl=$('#loader-sweep'),numEl=$('#loader-num')
-  const circum=2*Math.PI*122
-  arcEl.style.strokeDasharray=circum.toFixed(1)
-  arcEl.style.strokeDashoffset=circum.toFixed(1)
-
   let lastTs=performance.now()
   const tick=now=>{
     if(!state.running)return
@@ -353,16 +397,16 @@ export function createLoader(isWinter){
     sweepEl.setAttribute('transform',`translate(-38 0) rotate(${state.sweepDeg.toFixed(1)})`)
     const diff=state.targetOverall-state.displayOverall
     if(diff>.0015){
-      state.displayOverall+=diff*Math.min(1,dt*10)
+      state.displayOverall+=diff*Math.min(1,dt*14)
     }else if(state.displayOverall<state.ceilingOverall&&state.targetOverall<1){
-      // Gently creep within the current phase ceiling while async decode/parse/compile is working.
       const room=state.ceilingOverall-state.displayOverall
       state.displayOverall+=Math.min(room,Math.max(.0015,room*.45)*dt)
       const st=state.activeStage
       if(st&&state.stages[st]<.98){
-        const nextStagePct=st==='download'?Math.min(.98,state.displayOverall/.28)
-          :st==='decompress'?Math.min(.98,Math.max(0,(state.displayOverall-.28)/.22))
-          :Math.min(.98,Math.max(0,(state.displayOverall-.5)/.5))
+        const nextStagePct=st==='download'?Math.min(.98,state.displayOverall/.25)
+          :st==='decompress'?Math.min(.98,Math.max(0,(state.displayOverall-.25)/.19))
+          :st==='build'?Math.min(.98,Math.max(0,(state.displayOverall-.44)/.33))
+          :Math.min(.98,Math.max(0,(state.displayOverall-.77)/.23))
         if(nextStagePct>state.stages[st]){
           state.stages[st]=nextStagePct
           updateStagePill(st,nextStagePct)
@@ -372,25 +416,16 @@ export function createLoader(isWinter){
       state.displayOverall=Math.max(state.displayOverall,state.targetOverall)
     }
     const p=Math.max(0,Math.min(1,state.displayOverall))
-    numEl.textContent=String(Math.round(p*100))
-    arcEl.style.strokeDashoffset=(circum*(1-p)).toFixed(1)
+    syncVisuals(p)
+    if(state.busyHint&&state.targetOverall<1&&msgEl){
+      const waitSec=Math.floor((now-state.lastUpdateAt)/1000)
+      if(waitSec>=2&&waitSec!==state.lastBusySec){
+        state.lastBusySec=waitSec
+        msgEl.textContent=`${state.baseMsg} · ${state.busyHint} ${waitSec}s`
+      }
+    }
 
     if(state.blueprintReady){
-      $('#lr-terrain').style.opacity=String(Math.min(1,p/.32))
-      $('#lr-roads').style.opacity=String(Math.max(0,Math.min(1,(p-.22)/.36)))
-      const targetB=Math.round(Math.max(0,Math.min(1,(p-.34)/.46))*state.totalBuildings)
-      if(targetB!==state.litBuildings){
-        for(let i=state.litBuildings;i<targetB;i++)state.buildingEls[i]?.classList.add('lit')
-        state.litBuildings=targetB
-        $('#cnt-b').textContent=String(targetB)
-      }
-      $('#cnt-t').textContent=String(Math.round(Math.max(0,Math.min(1,(p-.55)/.42))*state.totalTrees))
-      const targetS=Math.round(Math.max(0,Math.min(1,(p-.64)/.34))*state.totalSpots)
-      if(targetS!==state.litSpots){
-        for(let i=state.litSpots;i<targetS;i++)state.spotItems[i]?.el?.classList.add('lit')
-        state.litSpots=targetS
-        $('#cnt-s').textContent=String(targetS)
-      }
       for(let i=0;i<state.litSpots;i++){
         const sp=state.spotItems[i]
         const delta=Math.abs(((leadDeg-sp.deg+540)%360)-180)
@@ -407,7 +442,7 @@ export function createLoader(isWinter){
 
   function finish(){
     document.body.classList.add('scene-ready')
-    progress(100,'合浦师范 · 加载完成',{stage:'build',pct:1})
+    progress(100,'合浦师范 · 加载完成',{stage:'compile',pct:1,stepPct:1})
     state.targetOverall=state.ceilingOverall=state.displayOverall=1
     numEl.textContent='100'
     arcEl.style.strokeDashoffset='0'

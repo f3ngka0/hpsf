@@ -34,7 +34,13 @@ export const grass = /grass(?!block)|woodland|roadside-green/
 export const roads = /asphalt|concrete|paver|paving|pinkwalk|greytile|pinktile|redbrick|forecourt|mosaicpath|grate/
 const glass = /glass|window/
 const masonry = /wall|plaster|white-tile|beige-tile|brick-rev|tile-plinth|lib-white|stone-|white-smooth|white-verttile|aged-tile|facade|old-tile|curb/
-export const waitFrame = () => new Promise(r=>requestAnimationFrame(r))
+export const waitFrame = () => new Promise(r=>{
+  let done=false
+  const finish=()=>{if(!done){done=true;r()}}
+  if(typeof document!=='undefined'&&document.hidden){setTimeout(finish,0);return}
+  requestAnimationFrame(()=>setTimeout(finish,0))
+  setTimeout(finish,120)
+})
 export function random(seed) {
   return () => (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296
 }
@@ -86,11 +92,11 @@ async function unpack(str,progress){
   // Same alphabet and 13/14 bit packing as tools/scene/data/campus-codec.mjs.
   const bytes=new Uint8Array(Math.ceil(str.length*.82)+4)
   let p=0,v=-1,b=0,n=0
-  const stride=progress?800000:0
+  const stride=progress?600000:0
   for(let i=0;i<str.length;i++){
     if(stride&&!(i%stride)){
       const r=i/str.length
-      progress(28+Math.floor(11*r),`正在解码校园数据 (${Math.round(r*100)}%)…`,{stage:'decompress',pct:r*.68,ceiling:40})
+      progress(25+Math.floor(10*r),`正在解码校园数据 (${Math.round(r*100)}%)`,{stage:'decompress',pct:r*.6,stepPct:r,ceiling:36})
       await waitFrame()
     }
     const c=B91_TABLE[str.charCodeAt(i)]
@@ -106,7 +112,7 @@ async function unpack(str,progress){
   }
   if(v>=0)bytes[p++]=(b|v<<n)&255
   if(progress){
-    progress(39,'正在解压三维校园模型…',{stage:'decompress',pct:.76,ceiling:43})
+    progress(36,'正在解压三维校园模型…',{stage:'decompress',pct:.7,stepPct:.7,ceiling:39,busyHint:'解压中'})
     await waitFrame()
   }
   return new Response(new Blob([bytes.subarray(0,p)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
@@ -135,12 +141,12 @@ export function loadCharacter(profile){
 export async function load(progress,winter=false,onData,initialOutfit=0) {
   const profiles=characters
   const firstIdx=Math.max(0,Math.min(profiles.length-1,initialOutfit|0))
-  progress(3,'正在读取校园档案…',{stage:'download',pct:.08,ceiling:8})
+  progress(3,'正在读取校园档案…',{stage:'download',pct:.08,stepPct:.08,ceiling:7})
   window.__rainModels={}
   await loadScript('data/campus.js')
   const data=await window.__HEPU_CAMPUS_DATA_READY__
   onData?.(data)
-  progress(8,'正在下载三维校园与角色模型…',{stage:'download',pct:.16,ceiling:27})
+  progress(7,'正在下载三维校园与角色模型…',{stage:'download',pct:.14,stepPct:.02,ceiling:25})
   // Lazy-load secondary characters after startup to cut initial transfer & parse time.
   const files=[
     {src:'models/campus.glb.gz.js',est:12274000},
@@ -157,8 +163,8 @@ export async function load(progress,winter=false,onData,initialOutfit=0) {
     const sumT=Math.max(sumL,totalBytes.reduce((a,b)=>a+b,0))
     const r=Math.min(1,sumL/sumT)
     const mbL=(sumL/1048576).toFixed(1),mbT=(sumT/1048576).toFixed(1)
-    const label=location.protocol==='file:'?'正在读取本地三维模型…':`正在下载三维校园 (${mbL} / ${mbT} MB)…`
-    progress(8+Math.floor(r*20),label,{stage:'download',pct:.16+r*.84,ceiling:28})
+    const label=location.protocol==='file:'?'正在读取本地三维模型…':`正在下载三维校园 (${mbL} / ${mbT} MB)`
+    progress(7+Math.floor(r*18),label,{stage:'download',pct:.14+r*.86,stepPct:r,ceiling:25})
   }
   await Promise.all(files.map((f,idx)=>loadScriptStream(f.src,(l,t,done)=>{
     if(done&&l<=1){loadedBytes[idx]=totalBytes[idx]}
@@ -168,14 +174,14 @@ export async function load(progress,winter=false,onData,initialOutfit=0) {
   reportDownload(true)
   const bytes=await unpack(window.__HEPU_GLB__campus,progress)
   window.__HEPU_GLB__campus=null
-  progress(43,'正在解析校舍建筑与人物…',{stage:'decompress',pct:.84,ceiling:49})
+  progress(39,'正在解析校舍建筑与人物…',{stage:'decompress',pct:.82,stepPct:.82,ceiling:44,busyHint:'解析中'})
   await waitFrame()
   const [world,firstHero]=await Promise.all([
     sharedLoader.parseAsync(bytes,''),
     loadCharacter(profiles[firstIdx]),
   ])
   const hero=profiles.map((_,i)=>i===firstIdx?firstHero:null)
-  progress(49,'三维校舍解析完成，准备构建场景…',{stage:'decompress',pct:1,ceiling:52})
+  progress(44,'三维校舍解析完成，准备构建场景…',{stage:'decompress',pct:1,stepPct:1,ceiling:46})
   await waitFrame()
   restoreBank(world.scene)
   return {world:world.scene,hero,data,loadCharacter}
@@ -407,7 +413,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   const names=[],pt=new T.Vector3()
   let at=0,ix=0
   for(let j=0;j<meshes.length;j++){
-    if(j%350===0){const r=j/meshes.length;progress(50+Math.floor(r*16),`正在构建建筑与植被 (${Math.round(r*100)}%)…`,{stage:'build',pct:r*.36,ceiling:67});await waitFrame()}
+    if(j%180===0){const r=j/meshes.length;progress(45+Math.floor(r*13),`正在构建建筑与植被 (${j} / ${meshes.length})`,{stage:'build',pct:r*.42,stepPct:r,ceiling:59});await waitFrame()}
     const {o,solid}=meshes[j],m=o.material,n=m.name
     if(!solid&&quality.id!=='low'&&(quality.floraDetail??1)>.45&&/^flora-card-broadleaf-/.test(n)&&!trackFan(o))splitSprays(o,random(1487+j))
     const g=o.geometry,p=g.attributes.position
@@ -455,7 +461,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
     sites.push(...tips)
     for(const o of leaves)o.visible=false
   }
-  progress(67,'正在合并校园网格与材质…',{stage:'build',pct:.42,ceiling:72})
+  progress(59,'正在铺设草地与灌木花坛…',{stage:'build',pct:.48,stepPct:.25,ceiling:62})
   await waitFrame()
   const wood=survey.finish()
   grove.fill(wood,sites)
@@ -463,12 +469,16 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   if(settled&&quality.shaderTier!=='lite')rainPools(world,wet,maps)
   plants.finish()
   palms.finish()
+  progress(63,'正在生成树冠叶丛与建筑立面…',{stage:'build',pct:.58,stepPct:.55,ceiling:66})
+  await waitFrame()
   leaves.finish()
   facades(world,noise,wet,random(2031),quality)
+  progress(66,'正在合批校舍网格与材质…',{stage:'build',pct:.66,stepPct:.75,ceiling:69})
+  await waitFrame()
   collapseSolidMaterials(meshes,!!winter,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality)
   compileCampus(world,meshes)
   if(winter){
-    progress(72,'正在计算屋檐遮挡与路缘积雪…',{stage:'build',pct:.52,ceiling:76})
+    progress(69,'正在计算屋檐遮挡与路缘积雪…',{stage:'build',pct:.74,stepPct:.82,ceiling:71})
     await waitFrame()
     winter.dress(world,noise,quality)
   }
@@ -476,7 +486,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
     ?new T.Data3DTexture(new Uint8Array(voxels.buffer),size,height,size)
     :new T.Data3DTexture(new Uint8Array(4),1,1,1)
   grid.needsUpdate=true
-  progress(75,'正在建立地形与建筑碰撞索引…',{stage:'build',pct:.58,ceiling:79})
+  progress(70,'正在建立地形与建筑碰撞索引…',{stage:'build',pct:.78,stepPct:.9,ceiling:72})
   await waitFrame()
   const geom=new T.BufferGeometry()
   geom.setAttribute('position',new T.BufferAttribute(pos,3))

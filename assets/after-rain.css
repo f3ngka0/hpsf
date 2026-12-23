@@ -1759,6 +1759,42 @@ html[data-theme="winter"] .loader {
   50% { opacity: 1; transform: scale(1.2); }
 }
 
+.loader-step-bar {
+  position: relative;
+  width: min(260px, 72vw);
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(46, 98, 75, 0.14);
+  overflow: hidden;
+  margin-top: -4px;
+}
+
+.loader-step-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  transform: translateX(-100%);
+  animation: loaderBarSheen 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes loaderBarSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.loader-step-bar i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  transform-origin: left center;
+  transform: scaleX(0.02);
+  transition: transform 0.12s linear;
+}
+
 .loader-stages {
   display: flex;
   align-items: center;

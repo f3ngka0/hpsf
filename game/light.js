@@ -318,11 +318,11 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
   const mode=quality.postprocess??'full'
   const sunScreen=uniform(new T.Vector2()),sunStrength=uniform(0),bloomGate=uniform(1)
   const previous=new T.Vector3(),forward=new T.Vector3()
-  let pipeline=null,resolve=null,shaftsRtt=null
+  let pipeline=null,beauty=null,resolve=null,shaftsRtt=null
 
   if(mode!=='direct'){
     pipeline=new T.RenderPipeline(renderer)
-    const beauty=pass(scene,camera,{samples:0})
+    beauty=pass(scene,camera,{samples:0})
     const useFull=mode==='full'
     const temporal=renderer.backend.isWebGPUBackend&&useFull
     if(useFull||temporal){
@@ -508,78 +508,111 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
   const shadowThreshSq=(quality.shadowMoveThreshold??0)**2
   const cloudEvery=Math.max(1,quality.cloudCacheEvery??4)
   const labels=['自动','晴朗','阵雨','雷雨','雨后']
+  function syncState(dt){
+    elapsed+=dt
+    advanceAir(dt,winter?.snow.value??0)
+    const auto=(1-Math.cos(elapsed*.032))*.49
+    const intensity=[auto,0,.73,1,.14][weather]
+    storm.value=T.MathUtils.damp(storm.value,intensity,.72,dt)
+    if(winter){
+      winter.tick(dt)
+      dusk.value=winter.night.value
+      sunset.value=4*dusk.value*(1-dusk.value)
+      storm.value=Math.max(.055+.12*winter.snow.value,winter.cloud??0)
+    }
+    const w=storm.value
+    wind.value=.32+w*1.55
+    rain=T.MathUtils.smoothstep(w,.43,.95)
+    wet.value=T.MathUtils.damp(wet.value,weather===4?.97:Math.min(1,rain*1.6+.09),rain>.2?1:.022,dt)
+    sunDir.value.set(-.85,.295+.055*Math.sin(elapsed*.007),.365).normalize()
+    if(winter){
+      wind.value=.29
+      wet.value=.02+.56*winter.snow.value+.07*T.MathUtils.smoothstep(winter.snow.value,0,.86)
+      sunDir.value.set(-.74,.57-.42*dusk.value,.52).normalize().lerp(afternoon,1-T.MathUtils.smoothstep(winter.snow.value,0,.86)).normalize()
+    }
+    camera.getWorldDirection(focus)
+    if(resolve){
+      // A resize makes TRAA seed its history from the current image.
+      if(cameraCut(previous,forward,camera.position,focus))resolve.setSize(1,1)
+      previous.copy(camera.position)
+      forward.copy(focus)
+    }
+    projected.copy(camera.position).addScaledVector(sunDir.value,500).project(camera)
+    sunScreen.value.set(projected.x*.5+.5,.5-projected.y*.5)
+    const edge=Math.max(Math.abs(projected.x),Math.abs(projected.y))
+    sunStrength.value=focus.dot(sunDir.value)>0?.15*(1-w)**2*(1-T.MathUtils.smoothstep(edge,.9,1.19)):0
+    focus.multiplyScalar(32).add(camera.position)
+    focus.y=4
+    snapSun(focus,sunDir.value,(2*shSpan)/sun.shadow.mapSize.x)
+    sun.target.position.copy(focus)
+    sun.position.copy(focus).addScaledVector(sunDir.value,150)
+    sun.intensity=(4.05*(1-w)**2+.22)*(1-.95*T.MathUtils.smoothstep(w,.39,.76))
+    sun.color.copy(warm).lerp(grey,w)
+    if(w>.88&&Math.random()<dt*.18)lightning=2.6
+    lightning*=Math.exp(-dt*10)
+    bloomGate.value=(winter||w>=.2||lightning>=.05)?1:0
+    fill.intensity=1.31+w*.27+lightning
+    sky.position.copy(camera.position)
+    haze.value.copy(lightFog).lerp(darkFog,w)
+    scene.fog.color.copy(haze.value)
+    scene.fog.density=fogDensity(w)
+    if(winter){
+      const n=dusk.value
+      const day=winterDaylight(Math.max(winter.snow.value,winter.cloud??0),n)
+      clearDay.value=day.clear
+      renderer.toneMappingExposure=day.exposure
+      sunStrength.value*=(1-n)*(1-.83*day.clear)
+      sun.intensity=day.key
+      sun.color.setHex(0xffebcf).lerp(wSunset,sunset.value).lerp(wNightSun,n**4)
+      fill.color.setHex(0xb2d3ff).lerp(wNightFill,n)
+      fill.groundColor.setHex(0xbecddd).lerp(wNightGround,n)
+      sun.color.lerp(daySun,day.clear)
+      fill.color.lerp(drySky,day.clear)
+      fill.groundColor.lerp(groundBounce,day.clear)
+      fill.intensity=day.fill
+      haze.value.setHex(0xc3dcf6).lerp(wNightHaze,n).lerp(blueHorizon,day.clear)
+      scene.fog.color.copy(haze.value)
+      scene.fog.density=day.density
+    }
+  }
   return {
     get rain(){return rain},
     get labels(){return labels},
     get label(){return winter?winter.label:labels[weather]},
     get current(){return weather},
     change(i=(weather+1)%labels.length){if(winter)winter.change();else weather=i},
+    async compile(onProgress){
+      syncState(0)
+      camera.updateMatrixWorld()
+      const report=ev=>onProgress?.({phase:'scene',loaded:ev?.loaded??0,total:ev?.total??0})
+      if(beauty){
+        const prevRT=renderer.getRenderTarget()
+        const prevMRT=renderer.getMRT()
+        const prevCtx=renderer.contextNode
+        beauty.renderTarget.samples=beauty.options.samples===undefined?renderer.samples:beauty.options.samples
+        beauty.renderTarget.texture.type=renderer.getOutputBufferType()
+        if(renderer.reversedDepthBuffer===true&&beauty.renderTarget.depthTexture!==null){
+          beauty.renderTarget.depthTexture.type=T.FloatType
+        }
+        const sz=new T.Vector2()
+        renderer.getDrawingBufferSize(sz)
+        beauty.setSize(sz.width,sz.height)
+        renderer.setRenderTarget(beauty.renderTarget)
+        renderer.setMRT(beauty._mrt)
+        if(beauty.contextNode!==null)renderer.contextNode=beauty._getContextNode(renderer)
+        try{
+          await renderer.compileAsync(scene,camera,null,report)
+        }finally{
+          renderer.setRenderTarget(prevRT)
+          renderer.setMRT(prevMRT)
+          renderer.contextNode=prevCtx
+        }
+      }else{
+        await renderer.compileAsync(scene,camera,null,report)
+      }
+    },
     render(dt,animate){
-      elapsed+=dt
-      advanceAir(dt,winter?.snow.value??0)
-      const auto=(1-Math.cos(elapsed*.032))*.49
-      const intensity=[auto,0,.73,1,.14][weather]
-      storm.value=T.MathUtils.damp(storm.value,intensity,.72,dt)
-      if(winter){
-        winter.tick(dt)
-        dusk.value=winter.night.value
-        sunset.value=4*dusk.value*(1-dusk.value)
-        storm.value=Math.max(.055+.12*winter.snow.value,winter.cloud??0)
-      }
-      const w=storm.value
-      wind.value=.32+w*1.55
-      rain=T.MathUtils.smoothstep(w,.43,.95)
-      wet.value=T.MathUtils.damp(wet.value,weather===4?.97:Math.min(1,rain*1.6+.09),rain>.2?1:.022,dt)
-      sunDir.value.set(-.85,.295+.055*Math.sin(elapsed*.007),.365).normalize()
-      if(winter){
-        wind.value=.29
-        wet.value=.02+.56*winter.snow.value+.07*T.MathUtils.smoothstep(winter.snow.value,0,.86)
-        sunDir.value.set(-.74,.57-.42*dusk.value,.52).normalize().lerp(afternoon,1-T.MathUtils.smoothstep(winter.snow.value,0,.86)).normalize()
-      }
-      camera.getWorldDirection(focus)
-      if(resolve){
-        // A resize makes TRAA seed its history from the current image.
-        if(cameraCut(previous,forward,camera.position,focus))resolve.setSize(1,1)
-        previous.copy(camera.position)
-        forward.copy(focus)
-      }
-      projected.copy(camera.position).addScaledVector(sunDir.value,500).project(camera)
-      sunScreen.value.set(projected.x*.5+.5,.5-projected.y*.5)
-      const edge=Math.max(Math.abs(projected.x),Math.abs(projected.y))
-      sunStrength.value=focus.dot(sunDir.value)>0?.15*(1-w)**2*(1-T.MathUtils.smoothstep(edge,.9,1.19)):0
-      focus.multiplyScalar(32).add(camera.position)
-      focus.y=4
-      snapSun(focus,sunDir.value,(2*shSpan)/sun.shadow.mapSize.x)
-      sun.target.position.copy(focus)
-      sun.position.copy(focus).addScaledVector(sunDir.value,150)
-      sun.intensity=(4.05*(1-w)**2+.22)*(1-.95*T.MathUtils.smoothstep(w,.39,.76))
-      sun.color.copy(warm).lerp(grey,w)
-      if(w>.88&&Math.random()<dt*.18)lightning=2.6
-      lightning*=Math.exp(-dt*10)
-      bloomGate.value=(winter||w>=.2||lightning>=.05)?1:0
-      fill.intensity=1.31+w*.27+lightning
-      sky.position.copy(camera.position)
-      haze.value.copy(lightFog).lerp(darkFog,w)
-      scene.fog.color.copy(haze.value)
-      scene.fog.density=fogDensity(w)
-      if(winter){
-        const n=dusk.value
-        const day=winterDaylight(Math.max(winter.snow.value,winter.cloud??0),n)
-        clearDay.value=day.clear
-        renderer.toneMappingExposure=day.exposure
-        sunStrength.value*=(1-n)*(1-.83*day.clear)
-        sun.intensity=day.key
-        sun.color.setHex(0xffebcf).lerp(wSunset,sunset.value).lerp(wNightSun,n**4)
-        fill.color.setHex(0xb2d3ff).lerp(wNightFill,n)
-        fill.groundColor.setHex(0xbecddd).lerp(wNightGround,n)
-        sun.color.lerp(daySun,day.clear)
-        fill.color.lerp(drySky,day.clear)
-        fill.groundColor.lerp(groundBounce,day.clear)
-        fill.intensity=day.fill
-        haze.value.setHex(0xc3dcf6).lerp(wNightHaze,n).lerp(blueHorizon,day.clear)
-        scene.fog.color.copy(haze.value)
-        scene.fog.density=day.density
-      }
+      syncState(dt)
       if(shaftsRtt){
         const active=sunStrength.value>.001
         if(active||shaftsLit){
