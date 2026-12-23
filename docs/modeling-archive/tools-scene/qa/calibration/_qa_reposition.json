@@ -1,0 +1,256 @@
+{
+  "region": "校门",
+  "generatedBy": "tools/scene/qa/calibration/build-gate-survey.mjs",
+  "basis": "相机数值取 recon/gate/cameras.json（surveyor v1，门位以 spec 的 (154.75,-75~-77.5) 为基准）；subject/short/groups 取本地 gate.json。",
+  "defaults": {
+    "h": 1.65,
+    "pitch": 0,
+    "fov": 55,
+    "longEdge": 1600
+  },
+  "shots": [
+    {
+      "idx": 0,
+      "x": 186.19,
+      "z": -76.38,
+      "yaw": 267.5,
+      "h": 1.6,
+      "pitch": 6,
+      "fov": 90,
+      "aspect": 0.45,
+      "w": 1080,
+      "hPx": 2400,
+      "subject": "百度地图街景截图（校外远眺校门）",
+      "groups": [
+        "gate-core"
+      ],
+      "short": "baidu_map",
+      "note": "survey yaw=267.5°（标注 270.8°）；confidence=low；qaWeight=0.4；手机屏截图（1080x2400，含百度地图/浏览器 UI），不是原始照片；屏幕内又嵌了一帧街景。按真实门心(154.75,-77.5)与机位(186.19,-76.38)计算方向≈272.0°，与标注 yaw270.8° 基本一致，说明截图里的街景正对门楼；旧渲染中门楼偏左是旧 gate 节点 z=-62.5 南移 15m 所致，不是截图标定错误。fov/h 仍无法确定。",
+      "qaWeight": 0.4,
+      "confidence": "low",
+      "classification": "gate",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 1,
+      "x": 169.73,
+      "z": -79.11,
+      "yaw": 255.4,
+      "h": 1.65,
+      "pitch": 5.5,
+      "fov": 55,
+      "aspect": 0.75,
+      "w": 1080,
+      "hPx": 1440,
+      "subject": "校门东立面（百度街景用户图）",
+      "groups": [
+        "gate-core"
+      ],
+      "short": "gate_ext",
+      "note": "survey yaw=255.4°（标注 255.3°）；confidence=medium；qaWeight=1；标注 yaw=270.8° 保留（按真实门心 154.75,-77.5 与标注机位计算方向≈263.8°，差 7°，在构图误差内）。之前用 218° 是按旧 gate 坐标(154.75,-62.5)倒推的错误值，已废弃。pitch=2.5°/fov=50° 由拱顶与地面在画面中的高度拟合（估值，非测地值）。照片右下有“百度地图用户”水印。",
+      "qaWeight": 1,
+      "confidence": "medium",
+      "classification": "gate",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 2,
+      "x": 169.73,
+      "z": -79.11,
+      "yaw": 255.4,
+      "h": 1.65,
+      "pitch": 5.5,
+      "fov": 55,
+      "aspect": 0.75,
+      "w": 1080,
+      "hPx": 1440,
+      "subject": "校门东立面（与 [1] 同一文件内容重复）",
+      "groups": [
+        "gate-core"
+      ],
+      "short": "gate_ext_dup",
+      "note": "survey yaw=255.4°（标注 288.1°）；confidence=medium；qaWeight=0；sha256 与 [1] 相同；标注机位(170.32,-75.1)/朝向(288.1°)与 [1] 又不同（按真实门心算，从该机位正对门楼应约 278.8°，标注偏 9°）。为避免同一张图出现两个尺度不可比的渲染，本条沿用 [1] 的机位/标定；按“一张”评价，不重复计分。",
+      "qaWeight": 0,
+      "confidence": "medium",
+      "classification": "gate",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 3,
+      "x": 98.03,
+      "z": -67.61,
+      "yaw": 145.9,
+      "h": 1.65,
+      "pitch": 2,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "门内宣传栏与红瓦小楼",
+      "groups": [
+        "gate-plaza"
+      ],
+      "short": "noticeboard",
+      "note": "survey yaw=145.9°（标注 145.9°）；confidence=low；qaWeight=0.3；近距仰视，红瓦檐口/白瓷砖墙/苏铁与砖铺地；fov 按 55° 起算。",
+      "qaWeight": 0.3,
+      "confidence": "low",
+      "classification": "gate-plaza",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 4,
+      "x": 98.73,
+      "z": -60.32,
+      "yaw": 59.9,
+      "h": 1.65,
+      "pitch": 0,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "门内广场西北望（棕榈/办公楼/白楼群）",
+      "groups": [
+        "gate-plaza"
+      ],
+      "short": "plaza_nw",
+      "note": "survey yaw=59.9°（标注 59.9°）；confidence=medium；qaWeight=0.6；画面内可见门楼拱洞远景；机位贴路缘石。",
+      "qaWeight": 0.6,
+      "confidence": "medium",
+      "classification": "gate-plaza",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 5,
+      "x": 102.59,
+      "z": -64.62,
+      "yaw": 66.4,
+      "h": 1.65,
+      "pitch": 1,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "门内广场与棕榈道（东北望）",
+      "groups": [
+        "gate-plaza"
+      ],
+      "short": "plaza_ne",
+      "note": "survey yaw=66.4°（标注 66.4°）；confidence=low；qaWeight=0.4",
+      "qaWeight": 0.4,
+      "confidence": "low",
+      "classification": "gate-plaza",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 6,
+      "x": 108.04,
+      "z": -69.44,
+      "yaw": 296,
+      "h": 1.65,
+      "pitch": 3,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "「珠乡园丁的摇篮」题字墙",
+      "groups": [
+        "sports-inscription"
+      ],
+      "short": "inscription",
+      "note": "survey yaw=296°（标注 295.9°）；confidence=medium；qaWeight=0.3；题字墙在运动场东缘，背后是红色跑道；墙/场位置由相邻运动场区决定。",
+      "qaWeight": 0.3,
+      "confidence": "medium",
+      "classification": "sports-inscription",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 7,
+      "x": 98.91,
+      "z": -91.01,
+      "yaw": 106.2,
+      "h": 1.65,
+      "pitch": 0.5,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "门内广场东南望（远眺门楼）",
+      "groups": [
+        "gate-core",
+        "gate-plaza"
+      ],
+      "short": "plaza_se",
+      "note": "survey yaw=106.2°（标注 118.1°）；confidence=medium；qaWeight=0.7；备注权重高。旧坐标下曾以为 yaw=118.1 与门心方向 117.0° 一致；按真实门心(154.75,-77.5)复算方向约 103.6°，门楼应在画面左偏约 14.5°（照片中门楼被前景白楼/棕榈遮挡，难以直接核验）。本条不再把 [7] 当作旧坐标系校核证据。",
+      "qaWeight": 0.7,
+      "confidence": "medium",
+      "classification": "gate-plaza",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 8,
+      "x": 139.5,
+      "z": -70.63,
+      "yaw": 337.3,
+      "h": 1.6,
+      "pitch": 3,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "办公楼与校门道闸",
+      "groups": [
+        "gate-core"
+      ],
+      "short": "office_barrier_reposition",
+      "note": "survey yaw=337.3°（标注 337.3°）；confidence=medium；qaWeight=0.8；近处自动道闸横杆、蓝顶岗亭，主体为 8 层蓝玻璃办公楼（暂按旧图称“办公楼”）。旧场景被门楼北端挡住是因为旧 gate 节点整体南移 15m（真实门心 z=-77.5，此机位 z=-70.63 应在门南侧开敞广场），新几何到位后机位本身应可用。",
+      "qaWeight": 0.8,
+      "confidence": "medium",
+      "classification": "gate",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 9,
+      "x": 139.5,
+      "z": -66.5,
+      "yaw": 0,
+      "h": 1.6,
+      "pitch": 2,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "门卫室/行人闸机与大理石墙面",
+      "groups": [
+        "gate-core"
+      ],
+      "short": "guard_gate_reposition",
+      "note": "survey yaw=0°（标注 0°）；confidence=low；qaWeight=0.2；右侧大理石墙挂铜牌（“合格学校”等），地面黄色标线。真实门楼南墩约在 z=-72.5、机位 z=-72.11 在南墩南侧（lead 供证）；旧 gate 节点在 -72.5..-52.5，正好用北端墙面挡住本机位，复测时要按 z=-77.5 的新门楼检查该机位是否恢复开敞。",
+      "qaWeight": 0.2,
+      "confidence": "low",
+      "classification": "gate",
+      "source": "recon/gate/cameras.json"
+    },
+    {
+      "idx": 10,
+      "x": 100.23,
+      "z": -147.23,
+      "yaw": 83.7,
+      "h": 1.55,
+      "pitch": 0,
+      "fov": 55,
+      "aspect": 1.333,
+      "w": 2133,
+      "hPx": 1600,
+      "subject": "东侧建筑入口尺寸参考（红色标线）",
+      "groups": [
+        "east-dimension"
+      ],
+      "short": "east_dim",
+      "note": "survey yaw=83.7°（标注 83.7°）；confidence=low；qaWeight=0；照片上有红色 0.5m/4m 标线，属于尺寸参考类，不是校门本体；机位(100.23,-147.23) 离门楼约 90m，分类错位。",
+      "qaWeight": 0,
+      "confidence": "low",
+      "classification": "east-dimension",
+      "source": "recon/gate/cameras.json"
+    }
+  ]
+}

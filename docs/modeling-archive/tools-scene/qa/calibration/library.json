@@ -1,0 +1,32 @@
+{
+  "region": "中山图书馆",
+  "generatedBy": "qa-engineer",
+  "purpose": "legacy 基线 QA 抽样相机标定。仅取 4 张外景，默认 h=1.65 / pitch=0 / fov=55；真实标定待图书馆区勘察。",
+  "defaults": { "h": 1.65, "pitch": 0, "fov": 55, "longEdge": 1600 },
+  "shots": {
+    "0": {
+      "subject": "湖对岸中山图书馆白楼与棕榈",
+      "groups": ["library-exterior"],
+      "short": "library_lake",
+      "note": "备注“不确定哪个方向，但主体是中山图书馆”；标定仅为基线默认值。"
+    },
+    "1": {
+      "subject": "中山图书馆白楼正立面与入口庭院",
+      "groups": ["library-exterior"],
+      "short": "library_front",
+      "note": "两层白楼、拱形门洞、二层阳台、黑栏杆，近景。"
+    },
+    "4": {
+      "subject": "东岸望湖心白楼（水面倒影）",
+      "groups": ["library-exterior"],
+      "short": "library_east",
+      "note": "湖面倒影与对岸白楼；机位在东岸。"
+    },
+    "7": {
+      "subject": "中山图书馆白楼正立面近景",
+      "groups": ["library-exterior"],
+      "short": "library_front2",
+      "note": "与 [1] 同侧近景，用于校核立面比例/层数。"
+    }
+  }
+}

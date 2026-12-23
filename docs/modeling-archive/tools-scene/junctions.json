@@ -1,0 +1,18 @@
+{
+  "east-gate": ["east-forecourt", "street-apron"],
+  "sports-complex": ["track-north-rail"],
+  "east-corridor": ["monument-and-track", "west-road-drain"],
+  "east-avenue": ["ave-sidewalk-w", "ave-root-soil", "ave-topiary", "ave-shrubs-l", "ave-shrubs-m", "ave-shrubs-d", "north-court-hedge"],
+  "northeast-art-apartments": ["ne-art-plaza", "ne-lane-ne-iron", "ne-lane-ne-galv"],
+  "south-complex": ["dorm5-band-1-w"],
+  "zhongshan-library": ["north-shore-walk"],
+  "grove-dongpo-lake": [
+    "lake-north-exit", "grove-grass-patches", "grove-west-hedge", "grove-nw-plaza-tile",
+    "grove-bamboo-bed", "grove-bamboo-soil", "grove-bamboo-stems", "grove-bamboo-leaves",
+    "south-lake-surface", "south-lake-bed", "south-lake-revetment", "se-south-campus-lawn",
+    "bridge-north-duckweed"
+  ],
+  "west-canteen": ["wc-court-road-lines", "wc-bridge-west-yellow"],
+  "surrounding-backdrop": null,
+  "junction-gardens": null
+}

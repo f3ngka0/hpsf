@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+game/node_modules/
+
+# Local QA artifacts & private reference photos
+tools/qa/
+.tmp/
+标注整理/
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+*.log

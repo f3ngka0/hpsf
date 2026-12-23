@@ -1,0 +1,3384 @@
+{
+ "region": {
+  "id": "gate",
+  "name": "东校门区",
+  "bounds": {
+   "x": [
+    88,
+    180
+   ],
+   "z": [
+    -96,
+    -52
+   ]
+  },
+  "notes": "门楼本体 + 门外临街界面 + 门内侧闸机/岗亭 + 门内轴线（广场/棕榈道/题字墙/运动场东缘）。v1 只覆盖 gate-core 与相机标定；gate-plaza 细节见 completeness=v1 的 surroundings。"
+ },
+ "completeness": "v3",
+ "version": "gate-v3-2026-12-13",
+ "coordinateSystem": {
+  "world": "x 东 / z 南 / y 上，单位米；与 three.js 场景一致。相机前向=(sin(yaw),-cos(yaw))，yaw 0=正北顺时针，pitch 向上为正。",
+  "local": "门楼局部原点 = 门洞中线与东立面的地面交点 **(154.0, 0, -77.5)**；local +x = world +x（朝校外/东），local +z = world +z（朝南），local y = world y。**localZ→worldZ：worldZ = -77.5 + localZ**（local +z=南）。localX→worldX：worldX = 154.0 - localX 的绝对值方向相反——注意 local x 取“朝校外为正”，因此世界 x = 154.0 + localX（localX 为负即门楼向内/西）。",
+  "anchor": {
+   "x": 154,
+   "z": -77.5,
+   "y": 0,
+   "note": "scene 的 REGION.anchor 应为 [154,0,-77.5]；x=154.0 与 v1 已建模型一致，x 仍 ±2.5m 未锁定（西立面 144.5、进深 9.5m 不变）"
+  },
+  "xUncertainty": "±2.5m（由 7m 门洞在 DJI_0459_f2 中 500px 反推视距 21.4m 得立面 x≈154.0；旧值 154.75 差 0.75m，v3 取 154.0 与已建模型对齐）"
+ },
+ "gate": {
+  "position": {
+   "x": 154,
+   "z": -77.5,
+   "mean": "东立面(临街立面)与门洞中线的地面交点",
+   "confidence": "z high（多源一致，±1.0m）；x medium（±2.5m，暂沿用旧 x）",
+   "positionEvidence": [
+    "E1 旧 roads.entrance 大道中心线 z≈-77.4（[174.4,-78.1],[163.8,-77.5],[137.0,-77.3]）——这条路的东端正对门洞，旧数据内部即自相矛盾（gate 节点却写 -62.5，相差 15m）；",
+    "E2 门区棕榈 gate-reference-palm-0/-1 在 z=-82.3/-72.7，gateApproach.lamps 在 -82.79/-72.19，全部以 z≈-77.5 为轴左右对称（±4.8/±5.3m）；",
+    "E3 照片[0]（街景，机位 186.19,-76.38，yaw 270.8）正对门楼且门洞居中：z=-77.5 时门在正西（偏差 1°），若 z=-62.5 则偏左约 24°，与实拍不符；",
+    "E4 照片[8]（机位 149.28,-70.63 朝西北）画面右侧可见门楼南墩与铜牌，说明门楼在机位以北（z 更小）；照片[1]（169.73,-79.11,yaw255.3）同样把门洞放在画面近中心；",
+    "E5 本区独立三角交会：DJI_0278_f1..f5 五帧轴向对准门洞 → z≈-75.7~-76.9；DJI_0459_f1/f2 低空正视 → z≈-73.1~-74.8；合并 -75.0~-76.9，与 -77.5 相差 ≤2.5m，在无人机 yaw 误差范围内。采用 -77.5（与大道轴线/对称灯棕榈一致，便于全校区统一）。"
+   ],
+   "legacyPosition": {
+    "x": 154.75,
+    "z": -62.5,
+    "deltaZ": 15,
+    "deltaSign": "旧 gate 位在正确位置以南 15.0m（旧 z 更大，+z 为南）",
+    "note": "旧图/旧 data 门位整体偏南 15.0m，见 conflicts c1"
+   },
+   "basis": [
+    "1) DJI_0278_f1..f5（x 167.0~175.2，z -77.1~-77.6，yaw 261.3~268.0）五帧都把门洞放在画面水平中心→反推五条射线交于门洞中线 z≈-75.7~-76.9（取中值 -76.3）；",
+    "2) DJI_0459_f1/f2（x 174.9/175.4，z -73.6/-75.7，yaw 268.5/267.2）门外低空正视帧，门洞中心在画面水平中心左 2.0°→ z≈-73.1~-74.8（取中值 -74.0）；",
+    "3) 两者合并 z≈-75.0~-76.9，与门区棕榈/路灯/入口大道的对称轴 -77.5 一致，取 -77.5。x 由“7m 门洞在 500px 中占 26%”反推相机视距 21.4m（DJI_0459_f2 机位 175.38）→ 立面 x≈154.0；按 lead 指示 x 暂沿用 154.75（差 0.75m，在误差内，只影响整体平移）；",
+    "4) 交叉校验：门内「珠乡园丁的摇篮」题字墙由 [6]（机位 108.04,-69.44，标注 yaw 295.9）反算在 (90.5,-78.0)，算得方位 296.1（差 0.2°）；DJI_0440_f2（112.08,-80.07,yaw 265.9）正对该墙，算得 264.5（差 1.4°）。题字墙与门洞同轴(略偏北 3m)，支持 z≈-75；",
+    "5) 与 door-inner 关系：题字墙在门洞内约 64m（x 154→90.5），沿门内棕榈道轴线直线可达，与 DJI_0455_f2「墙在跑道边、棕榈道通向门洞」一致。",
+    "6) 旧 roads.entrance 东端 (174.4,-78.1)/(137,-77.3) 与本结论吻合（差 1~3m），反而与旧 gate (154.75,-62.5) 相差 14~15m——说明旧数据的错在 gate 节点，不在入口路。"
+   ],
+   "status": "照片可判定，不需沿用旧中心；若全校区统一布局校核后仍要求对齐旧路，请只平移 gate.position 的 z，不要改动 gate 内部比例与 local 尺寸",
+   "localFrameNote": "门楼全部几何以 local 坐标(原点=门洞中线与东立面交点)定义，与绝对位置解耦：任何平移只改 position，不改 parts/opening/arch/tower。",
+   "xNote": "x=154.0（v3 定稿，与已建 v1 模型一致；±2.5m）。旧 spec 写 154.75 是同一立面 +0.75m。"
+  },
+  "orientation": {
+   "facing": "east",
+   "forward": [
+    1,
+    0
+   ],
+   "yawFront": 90,
+   "note": "门楼立面法线朝 +x；门洞贯通东西，校内(西)为门内广场/棕榈道/题字墙。"
+  },
+  "envelope": {
+   "widthZ": 19,
+   "depthX": 9.5,
+   "heightMax": 13.2,
+   "area": 180.5,
+   "aspect": "东西向纵深 9.5m，南北向展开 19.0m"
+  },
+  "facadePlaneX": 154,
+  "backPlaneX": 144.5,
+  "opening": {
+   "id": "gate-opening",
+   "clearWidthZ": 7,
+   "clearHeightCrown": 8.9,
+   "clearHeightSpring": 8,
+   "roughDepthX": 9.5,
+   "centreZ": -77.5,
+   "zRange": [
+    -81,
+    -74
+   ],
+   "confidence": "high",
+   "basis": "门洞宽度 7.0m 来自旧 data 的校门尺寸图（「7 米门洞」）；DJI_0459_f2 中门洞内净宽 500px，与横幅(47px)、竖牌(330px/4.6m) 的比值自洽，得 0.0140 m/px。拱顶净高 (780-145)px*0.0140 = 8.89m；起拱线 (780-210)px*0.0140 = 7.98m。"
+  },
+  "arch": {
+   "type": "segmental-arch（扁弧/弓形拱，非半圆）",
+   "spanZ": 7,
+   "rise": 0.9,
+   "springHeight": 8,
+   "crownIntradosHeight": 8.9,
+   "radius": 7.26,
+   "radiusBasis": "R=(a^2+r^2)/(2r), a=3.5, r=0.9 → (12.25+0.81)/1.8=7.26m；弧心 y=8.0+(0.9-7.26)=1.64m",
+   "ringThickness": 0.55,
+   "ringFaceDepthX": 1.2,
+   "ringSoffitColor": "#6b5541",
+   "ringSoffitWidth": 0.22,
+   "ringSoffitNote": "只占拱券内侧一圈**窄边带**（约 0.20~0.30m 宽），不是整个拱腹；见 crops/gate_arch_ring.jpg",
+   "soffitColor": "#c8c8c6",
+   "soffitNote": "窄边带之后的大片拱腹/天花是**白灰石材**（受光偏灰、背光偏深灰），渲染时勿把整片刷成深棕",
+   "soffitMaterials": [
+    {
+     "id": "ring-edge",
+     "color": "#6b5541",
+     "width": 0.22
+    },
+    {
+     "id": "soffit-stone",
+     "color": "#c8c8c6",
+     "width": "remaining"
+    }
+   ],
+   "bandTopHeight": 11.8,
+   "confidence": "medium",
+   "basis": "起拱线与拱顶净高来自 DJI_0459_f2 像素量测；拱券厚度 40px=0.56m、band 顶面高于题字约1.1m；band 顶高按航拍 0278 中 band 顶低于两侧墩顶约 1.4m 反推。"
+  },
+  "tower": {
+   "side": "north（画面右侧；世界 z 更小即偏北）",
+   "floors": 4,
+   "storey": 3.3,
+   "height": 13.2,
+   "heightBasis": "[1] 中塔顶 y≈100px、门基底 y≈1000px、门洞宽 477px=7m → 68.1px/m → 900px=13.2m；与 4 层×3.3m 吻合。误差 ±1.0m。",
+   "portholes": {
+    "countVisibleEastFace": 6,
+    "diameter": 1.1,
+    "rows": [
+     5.4,
+     8.3,
+     11.5
+    ],
+    "columnsLocalZ": [
+     -5,
+     -6.7
+    ],
+    "faces": [
+     "east（东立面）",
+     "chamfer（东南 45° 切角面）",
+     "south（朝门洞的南面/内侧）"
+    ],
+    "note": "圆洞窗成对斜向散布，横跨“东立面—东南切角—南面”三个面，因此从东侧看是斜列而非规整方格。inner edge 距门洞边缘约 0.7~2.0m。DJI_0459_f2 中北墩东面可见 1 个完整圆洞(中心 x=1195,y=215px→高 7.9m、local z≈-4.0)。",
+    "confidence": "medium"
+   },
+   "chamfer": {
+    "type": "45° 切角(东南角)",
+    "width": 1.2,
+    "widthRange": [
+     1,
+     1.5
+    ],
+    "note": "塔楼不是简单方盒：东南角有一条约 1.0~1.5m 宽的 45° 斜面（切角），圆洞窗分布在该切角面与相邻东/南面上，形成\"斜列成对\"的观感。建模建议：9.5×6.0 的方盒在东南角切去一个等腰直角三角形（直角边 ≈0.9~1.1m），或在方盒上叠加一个 45° 斜面体并用局部坐标系放置圆窗。",
+    "basis": "crops/gate_portholes_tower.jpg（[1] 东立面）、DJI_0278_f1（俯视可见切角）",
+    "confidence": "medium"
+   },
+   "windows": [
+    {
+     "localZ": -4.3,
+     "y": 5.1,
+     "w": 0.9,
+     "h": 1.5,
+     "type": "rect-window，深色玻璃"
+    },
+    {
+     "localZ": -4.6,
+     "y": 7.5,
+     "w": 1,
+     "h": 1.2,
+     "type": "rect-window，深色玻璃"
+    }
+   ],
+   "cornice": {
+    "type": "两级叠涩压顶",
+    "steps": [
+     {
+      "dOut": 0.45,
+      "h": 0.45
+     },
+     {
+      "dOut": 0.25,
+      "h": 0.35
+     }
+    ],
+    "note": "航拍 0278 与街景 [0][1] 均可见塔顶阶梯状压顶，总投影约 0.7m"
+   }
+  },
+  "parts": [
+   {
+    "id": "pier-south",
+    "name": "南侧墩（画面左侧高墩）",
+    "type": "box",
+    "dims": {
+     "x": 9.5,
+     "y": 12.3,
+     "z": 6
+    },
+    "localPos": {
+     "x": -4.75,
+     "y": 6.15,
+     "z": 6.5
+    },
+    "worldCenter": {
+     "x": 149.25,
+     "z": -71
+    },
+    "zRange": [
+     -74,
+     -68
+    ],
+    "material": "marble-cladding（白灰系大理石薄板，板缝 0.6~0.9m，灰纹走向斜向）",
+    "color": "#d8d6d0",
+    "notes": "东立面与门洞内侧(jamb)贴同种石材；内侧(南面)另有牌匾组（见 [9]）。比北塔楼低约 0.9m。",
+    "portholes": {
+     "countVisibleEastFace": 2,
+     "diameter": 1,
+     "rows": [
+      6.8,
+      10.5
+     ],
+     "columnsLocalZ": [
+      5,
+      5.5
+     ],
+     "note": "南墩东立面左上、中左各 1 个圆洞窗（缸口朝东），直径约 1.0m；与北塔圆窗同构，说明两墩都做了\"随机散布圆洞\"的立面手法。",
+     "confidence": "medium",
+     "basis": "DJI_0459_f2 左墩（可辨 1 个完整洞）、[1] 左墩（可辨 2 个）"
+    },
+    "windows": [
+     {
+      "localZ": 5.2,
+      "y": 4.3,
+      "w": 0.55,
+      "h": 2.2,
+      "type": "竖长方窗(深色玻璃)+石质窗套"
+     },
+     {
+      "localZ": 4.6,
+      "y": 7.6,
+      "w": 0.55,
+      "h": 1.2,
+      "type": "竖长方窗"
+     }
+    ],
+    "panelDivision": "东立面石材板按 0.6~0.9m 模数分板，墩中部有一条通高竖向凹缝(宽 0.12m)把立面分成 2 段；底部为 0.56m 黑色花岗岩勒脚"
+   },
+   {
+    "id": "pier-north",
+    "name": "北侧塔楼（画面右侧多层塔楼）",
+    "type": "box",
+    "dims": {
+     "x": 9.5,
+     "y": 13.2,
+     "z": 6
+    },
+    "localPos": {
+     "x": -4.75,
+     "y": 6.6,
+     "z": -6.5
+    },
+    "worldCenter": {
+     "x": 149.25,
+     "z": -84
+    },
+    "zRange": [
+     -87,
+     -81
+    ],
+    "material": "marble-cladding",
+    "color": "#d8d6d0",
+    "notes": "圆洞窗塔楼；两层叠涩压顶；底部黑色花岗岩勒脚 0.56m。"
+   },
+   {
+    "id": "arch-band",
+    "name": "拱上题字带（含拱券）",
+    "type": "curved-band",
+    "dims": {
+     "z": 7.4,
+     "y": 3.8,
+     "x": 1.2
+    },
+    "localPos": {
+     "x": -0.6,
+     "y": 9.9,
+     "z": 0
+    },
+    "material": "marble-cladding + 深棕拱腹",
+    "color": "#d8d6d0 (面) / #6b5541 (拱腹)",
+    "notes": "面与两侧墩东立面基本齐平(外凸约0.12m)；下缘为 segmental arch 曲线；上缘 11.8m 处收头。"
+   },
+   {
+    "id": "arch-ring",
+    "name": "拱券圈（拱边装饰带）",
+    "type": "arc-extrusion",
+    "dims": {
+     "rise": 0.9,
+     "thickness": 0.55,
+     "depthX": 1.2
+    },
+    "material": "石材面/深棕涂装腹面",
+    "color": "#6b5541",
+    "notes": "沿 intrados 与 extrados 之间的 0.55m 带状体，外缘比 band 面外凸 0.10m。"
+   },
+   {
+    "id": "plinth-base",
+    "name": "门楼基座/勒脚",
+    "type": "box-strip",
+    "dims": {
+     "z": 19,
+     "y": 0.56,
+     "x": 9.6
+    },
+    "localPos": {
+     "x": -4.75,
+     "y": 0.28,
+     "z": 0
+    },
+    "material": "black-granite",
+    "color": "#3a3a3c",
+    "notes": "绕两侧墩的黑色花岗岩勒脚，高出地面 0.56m，与上方石材形成强对比。"
+   },
+   {
+    "id": "sliding-gate",
+    "name": "门内伸缩门/推拉门",
+    "type": "procedural",
+    "dims": {
+     "width": 6.8,
+     "height": 1.75,
+     "depth": 0.35
+    },
+    "localPos": {
+     "x": -4.6,
+     "y": 0.88,
+     "z": 0
+    },
+    "material": "stainless + 铝框",
+    "color": "#9aa0a4",
+    "notes": "门洞内 x≈-4.6 处的折叠/伸缩门，门面上贴有 0.6x0.9m 白色告示板；门两侧各一处不锈钢立柱。红色横幅为节庆临时物，不建。"
+   },
+   {
+    "id": "gate-notice",
+    "name": "门洞内白色告示板",
+    "type": "plane",
+    "dims": {
+     "w": 0.62,
+     "h": 0.92
+    },
+    "localPos": {
+     "x": -5.2,
+     "y": 1.55,
+     "z": 0.35
+    },
+    "material": "白底打印牌",
+    "color": "#f0efe8",
+    "notes": "DJI_0459_f2 中门内偏左，含红字小标题"
+   },
+   {
+    "id": "inner-kiosk",
+    "name": "门内岗亭",
+    "type": "box",
+    "dims": {
+     "x": 2.4,
+     "y": 2.9,
+     "z": 3
+    },
+    "worldCenter": {
+     "x": 142.2,
+     "z": -72.4
+    },
+    "material": "夹芯板+蓝白贴膜",
+    "color": "#2f6fb5 / #dfe3e6",
+    "notes": "门内侧车行道旁蓝色岗亭(见 [8] 与 DJI_0459)，窗为深色玻璃，顶部浅灰。｜v3：world 坐标同步 surroundings.guardBooth (142.2,-72.4)"
+   },
+   {
+    "id": "boom-in",
+    "name": "道闸(进)",
+    "type": "procedural",
+    "dims": {
+     "arm": 3.5,
+     "h": 1
+    },
+    "worldCenter": {
+     "x": 144.6,
+     "z": -80.5
+    },
+    "material": "金属箱体白红相间杆",
+    "color": "#e8e8e8 / #d03a2e",
+    "notes": "门内侧车道，杆长 3.5m，箱体 0.35x1.05x0.3m；[8] 画面下缘两道杆并列(进出各一)。｜v3：与 propList pr-06 统一；post 在门楼西立面以西 0.1m 的门洞内，杆朝 +z"
+   },
+   {
+    "id": "boom-out",
+    "name": "道闸(出)",
+    "type": "procedural",
+    "dims": {
+     "arm": 3.5,
+     "h": 1
+    },
+    "worldCenter": {
+     "x": 145.4,
+     "z": -74.6
+    },
+    "material": "同 boom-in",
+    "color": "#e8e8e8 / #d03a2e",
+    "notes": "与 boom-in 并列，中间为行人闸机通道。｜v3：与 pr-07 统一；杆朝 −z 横跨南半车道"
+   },
+   {
+    "id": "pedestrian-gate",
+    "name": "行人/电动车门",
+    "type": "procedural",
+    "dims": {
+     "w": 2.6,
+     "h": 1.9,
+     "depth": 0.1
+    },
+    "worldCenter": {
+     "x": 146.2,
+     "z": -81.6
+    },
+    "material": "不锈钢格栅",
+    "color": "#b9bdc0",
+    "notes": "门洞南侧、道闸旁的格栅行人门，门上挂白底标语横幅；旁立蓝底「行人、电动车 入口」牌。｜v3：与 pr-08 统一。**注意**：门外北侧另有行人门 pr-08b (157.6,-84.0)，二者疑只存其一，实施前需定夺"
+   },
+   {
+    "id": "outer-sign-frame",
+    "name": "门外蓝色告示牌(A字架)",
+    "type": "procedural",
+    "dims": {
+     "w": 0.75,
+     "h": 1.05
+    },
+    "worldCenter": {
+     "x": 159.9,
+     "z": -72.3
+    },
+    "material": "蓝底白字板",
+    "color": "#1f5fa8",
+    "notes": "两块： 「校门通道 禁停汽车」+「学校安全疏散通道 禁止车辆占道」（含「停」字圆圈与禁止标志），另有红/白临时展板数块；位置见 DJI_0459_f1/f2 左下。｜v3：同步 signs.sign-stop (159.9,-72.3)，x>154 在门外"
+   },
+   {
+    "id": "outer-boards",
+    "name": "门外蓝色展板组",
+    "type": "procedural",
+    "dims": {
+     "w": 0.9,
+     "h": 1.25
+    },
+    "worldCenter": {
+     "x": 160.5,
+     "z": -89.6
+    },
+    "material": "蓝底白字展板+双杆支架",
+    "color": "#2a6cb0",
+    "notes": "三块一组，位于北墩外侧(画面右侧)，内容为疫情防控/入学须知类公示。｜v3：同步 signs.boards-north (160.5,-89.6)，门外前庭北侧"
+   }
+  ],
+  "plaques": [
+   {
+    "id": "plq-s1",
+    "text": "广西壮族自治区示范性…（末尾3字被遮挡，疑为「普通高中/中等职业学校」）",
+    "localZ": 5.8,
+    "worldZ": -71.7,
+    "x": 153.95,
+    "size": {
+     "w": 0.72,
+     "h": 5
+    },
+    "yRange": [
+     1.2,
+     6.2
+    ],
+    "orientation": "东立面法线(+x)外挂，竖排",
+    "color": "深底金字(夜间灯箱)",
+    "confidence": "low",
+    "basis": "DJI_0459_f2 左墩外侧竖牌；文字仅首7字可辨",
+    "yRangeNote": "南墩竖牌在 [1] 中比北塔更靠下、更长（区间 1.2~6.3m，±0.4m）"
+   },
+   {
+    "id": "plq-s2",
+    "text": "钦州市合浦师范学校附属初中",
+    "localZ": 3.9,
+    "worldZ": -73.6,
+    "x": 153.95,
+    "size": {
+     "w": 0.6,
+     "h": 5
+    },
+    "yRange": [
+     1.3,
+     6.3
+    ],
+    "orientation": "东立面法线(+x)外挂，竖排",
+    "color": "深棕底金字",
+    "confidence": "high",
+    "basis": "DJI_0459_f1/f2 + [1] 三处一致可读",
+    "yRangeNote": "南墩竖牌在 [1] 中比北塔更靠下、更长（区间 1.2~6.3m，±0.4m）"
+   },
+   {
+    "id": "plq-n1",
+    "text": "钦州幼儿师范高等专科学校合浦校区",
+    "localZ": -5.8,
+    "worldZ": -83.3,
+    "x": 153.95,
+    "size": {
+     "w": 0.6,
+     "h": 4.4
+    },
+    "yRange": [
+     1.6,
+     6
+    ],
+    "orientation": "东立面法线(+x)外挂，竖排",
+    "color": "深棕底金字",
+    "confidence": "high",
+    "basis": "DJI_0459_f1/f2 + [1]"
+   },
+   {
+    "id": "plq-n2",
+    "text": "钦州市学前教育职业教育集团",
+    "localZ": -7.3,
+    "worldZ": -84.8,
+    "x": 153.95,
+    "size": {
+     "w": 0.6,
+     "h": 4.2
+    },
+    "yRange": [
+     1.9,
+     6.1
+    ],
+    "orientation": "东立面法线(+x)外挂，竖排",
+    "color": "深棕底金字",
+    "confidence": "high",
+    "basis": "DJI_0459_f1/f2 + [1]"
+   },
+   {
+    "id": "text-main",
+    "text": "合浦师范学校",
+    "localZ": 0,
+    "worldZ": -77.5,
+    "x": 154.69,
+    "size": {
+     "w": 6.5,
+     "h": 1.05
+    },
+    "yRange": [
+     9.66,
+     10.71
+    ],
+    "charCount": 6,
+    "orientation": "横排，贴拱上 band 立面",
+    "color": "金色(氧化偏暗)",
+    "confidence": "high",
+    "basis": "DJI_0459_f2 中 x 700..1165px(465px=6.51m)，y 15..90px(75px=1.05m)，距地 9.66~10.71m；字距均匀，末字「校」清晰。"
+   },
+   {
+    "id": "text-sign",
+    "text": "何×昌（3 字落款，中字不清，疑「何家昌」）",
+    "localZ": -2.2,
+    "worldZ": -79.7,
+    "x": 154.7,
+    "size": {
+     "w": 0.9,
+     "h": 0.46
+    },
+    "yRange": [
+     9.1,
+     9.56
+    ],
+    "orientation": "横排小字，位于主题字右下方",
+    "color": "dark-bronze #4a3520（深褐近黑，非金色）",
+    "confidence": "low",
+    "basis": "DJI_0459_f2 x1070~1165,y 95~130px：3 字为**深褐/近黑**（与金色主题字明显不同色），笔画连贯，可辨「何×昌」；具体字形分辨率不足，宁可不刻也不写错",
+    "renderNote": "若无法确认字形，建议只做 3 个\"墨迹块\"占位（0.90×0.46m），不刻具体汉字"
+   },
+   {
+    "id": "plq-inner-1",
+    "text": "文明学校",
+    "worldZ": -83.45,
+    "x": 162,
+    "size": {
+     "w": 0.42,
+     "h": 0.95
+    },
+    "yRange": [
+     1.55,
+     2.35
+    ],
+    "orientation": "朝向门内(-x)侧墙面，木框小匾",
+    "color": "木框+金字",
+    "confidence": "medium",
+    "basis": "[9] 石墙牌匾组：另有「师德学校」「广西壮族自治区…合格学校」等",
+    "on": "gatehouse-9 南立面",
+    "belongsTo": "gatehouse-9",
+    "note": "v3 归属修正：这 3 块属 [9] 独立值班室南立面，**门内侧墙不再挂牌**；与 gatehouse-9.plaques 的 plq-room-1..3 是同 3 块（同一几何，勿重复建模）"
+   },
+   {
+    "id": "plq-inner-2",
+    "text": "师德学校（并列）",
+    "worldZ": -83.45,
+    "x": 161.2,
+    "size": {
+     "w": 0.42,
+     "h": 0.95
+    },
+    "yRange": [
+     1.35,
+     1.95
+    ],
+    "orientation": "同 plq-inner-1",
+    "color": "木框+金字",
+    "confidence": "medium",
+    "basis": "[9]",
+    "on": "gatehouse-9 南立面",
+    "belongsTo": "gatehouse-9",
+    "note": "v3 归属修正：这 3 块属 [9] 独立值班室南立面，**门内侧墙不再挂牌**；与 gatehouse-9.plaques 的 plq-room-1..3 是同 3 块（同一几何，勿重复建模）"
+   },
+   {
+    "id": "plq-inner-3",
+    "text": "广西壮族自治区…合格学校（两行竖牌）",
+    "worldZ": -83.45,
+    "x": 166.4,
+    "size": {
+     "w": 0.5,
+     "h": 1.05
+    },
+    "yRange": [
+     1.35,
+     2.35
+    ],
+    "orientation": "同 plq-inner-1",
+    "color": "深底金字",
+    "confidence": "low",
+    "basis": "[9] 右上一组两块",
+    "on": "gatehouse-9 南立面",
+    "belongsTo": "gatehouse-9",
+    "note": "v3 归属修正：这 3 块属 [9] 独立值班室南立面，**门内侧墙不再挂牌**；与 gatehouse-9.plaques 的 plq-room-1..3 是同 3 块（同一几何，勿重复建模）"
+   }
+  ],
+  "colliderOutlines": [
+   {
+    "id": "gate-pier-south-collider",
+    "points": [
+     [
+      144.5,
+      -74
+     ],
+     [
+      154,
+      -74
+     ],
+     [
+      154,
+      -68
+     ],
+     [
+      144.5,
+      -68
+     ]
+    ]
+   },
+   {
+    "id": "gate-pier-north-collider",
+    "points": [
+     [
+      144.5,
+      -87
+     ],
+     [
+      154,
+      -87
+     ],
+     [
+      154,
+      -81
+     ],
+     [
+      144.5,
+      -81
+     ]
+    ]
+   },
+   {
+    "id": "gate-opening-passable",
+    "points": [
+     [
+      144.5,
+      -81
+     ],
+     [
+      154,
+      -81
+     ],
+     [
+      154,
+      -74
+     ],
+     [
+      144.5,
+      -74
+     ]
+    ],
+    "note": "门洞可通行带，净高 8.0m(起拱线)/8.9m(拱顶)"
+   },
+   {
+    "id": "gate-facade-line",
+    "points": [
+     [
+      154,
+      -87
+     ],
+     [
+      154,
+      -68
+     ]
+    ],
+    "note": "临街立面线 x=154.0（与 facadePlaneX 一致）"
+   }
+  ],
+  "materials": [
+   {
+    "id": "marble",
+    "name": "白灰大理石薄板",
+    "baseColor": "#d8d6d0",
+    "roughness": 0.45,
+    "map": "recon/gate/textures/marble_sample.png(待切)",
+    "note": "板缝与灰纹走向见 crops/gate_left_pier_0459.jpg"
+   },
+   {
+    "id": "granite-plinth",
+    "name": "黑色花岗岩勒脚",
+    "baseColor": "#3a3a3c",
+    "roughness": 0.5
+   },
+   {
+    "id": "bronze-soffit",
+    "name": "拱腹深棕涂装",
+    "baseColor": "#6b5541",
+    "roughness": 0.6
+   },
+   {
+    "id": "gold-letter",
+    "name": "题字贴金",
+    "baseColor": "#b08a3e",
+    "metalness": 0.7,
+    "roughness": 0.35
+   }
+  ],
+  "plaquesAttribution": "4 块东立面竖牌(plq-s1/s2/n1/n2)属门楼；plq-inner-1..3 属 gatehouse-9 南立面（已迁），门内侧墙无匾",
+  "partsSyncNote": "v3：parts 里的 worldCenter 已与 surroundings/propList 统一（单一真值），parts 只作门楼附属构件的定义，坐标一律引用同值"
+ },
+ "surroundings": {
+  "road": {
+   "innerAxis": {
+    "name": "门内棕榈道(东西向)",
+    "width": 7,
+    "surface": "concrete",
+    "from": [
+     154.75,
+     -77.5
+    ],
+    "to": [
+     100.5,
+     -77.5
+    ],
+    "marking": "单条黄色中心线(虚线/断线)，路面浅灰水泥，边缘红色地砖人行道",
+    "confidence": "medium",
+    "basis": "照片[4][5] 与 DJI_0455/0441；黄线在门洞内可见(DJI_0459_f2)"
+   },
+   "outerApron": {
+    "name": "门外混凝土前庭",
+    "surface": "concrete",
+    "from": [
+     154.75,
+     -77.5
+    ],
+    "to": [
+     165.5,
+     -77.5
+    ],
+    "widthZ": 19,
+    "note": "门楼正前方整片水泥前庭，与城市道路之间无高差"
+   },
+   "street": {
+    "name": "东圩路(城市道路)",
+    "surface": "asphalt",
+    "width": 12,
+    "axisX": {
+     "atZ_m77.5": 165.6
+    },
+    "centreLineX": 171.5,
+    "note": "近门段近似南北向，路缘石在 x≈165.5；门楼距路缘约 11.5m"
+   },
+   "plaza": {
+    "name": "门内广场",
+    "surface": "concrete",
+    "xRange": [
+     95,
+     145
+    ],
+    "zRange": [
+     -94,
+     -60
+    ],
+    "note": "v2 细化"
+   }
+  },
+  "sidewalks": [
+   {
+    "id": "sw-in-south",
+    "side": "门内南侧",
+    "surface": "红褐色地砖(permeable-brick)",
+    "xRange": [
+     95,
+     150
+    ],
+    "zRange": [
+     -74,
+     -71.4
+    ],
+    "width": 2.6,
+    "curb": "浅灰石质路缘，高 0.12m",
+    "note": "门内南侧人行带，位于棕榈道南缘与棕榈排之间，棕榈在 z≈-72.7"
+   },
+   {
+    "id": "sw-out",
+    "side": "门外北侧",
+    "surface": "红色地砖",
+    "xRange": [
+     151,
+     165
+    ],
+    "zRange": [
+     -88.5,
+     -85
+    ],
+    "width": 2.5
+   }
+  ],
+  "speedBump": {
+   "id": "speed-bump-1",
+   "type": "rubber/steel modular",
+   "model": "黑黄相插铸钢减速带",
+   "center": {
+    "x": 162,
+    "z": -77.5
+   },
+   "size": {
+    "widthX": 0.35,
+    "lengthZ": 16,
+    "height": 0.06
+   },
+   "segments": 28,
+   "segmentLength": 0.6,
+   "marking": "两端黄色反光带；前庭另有黄色车道边线",
+   "confidence": "medium",
+   "basis": "DJI_0459_f1 前庭可见整条减速带跨路；[1] 亦可见(近景放大为黑白分段带)；距门楼东立面约 8m(0459_f1 中门基底 y=780px、减速带 y=460..500px、按 0.014m/px 与地面透视估算)；与入口大道中轴 -77.5 对齐"
+  },
+  "guardBooth": {
+   "id": "guard-booth-1",
+   "name": "门卫岗亭(门内侧车道旁)",
+   "center": {
+    "x": 142.2,
+    "z": -72.4
+   },
+   "size": {
+    "x": 2.4,
+    "y": 2.9,
+    "z": 3
+   },
+   "colors": {
+    "body": "#dfe3e6",
+    "base": "#2f6fb5",
+    "roof": "#c9cdd0"
+   },
+   "note": "蓝色基座+白色夹芯板墙+深色玻璃窗；[8] 与 DJI_0459 门内左侧",
+   "confidence": "medium",
+   "rotationY": 90,
+   "rotationNote": "门窗朝东（面向车道/校门），长边沿 z",
+   "clearance": {
+    "toGateBackFaceX": 2.3,
+    "toLaneSouthEdge": 1.6,
+    "note": "门楼实体占 x 144.5~154 / z -87~-68；本亭 x=142.2 在实体以西 2.3m，z=-72.4 在车道南缘(-74)以南 1.6m，不嵌墩、不占车道"
+   },
+   "source": "照片 [8]（蓝白亭在画面中偏左约 5~7°，相距 6~8m）、[9]（画面最左，按标注机位 (158.23,-72.11) 朝北反算约 (147,-89)，见下方 booth-2）",
+   "method": "以 [8] 机位 (143.2,-78.6,yaw337) 反投影：亭心在光轴方位 337-5.5=331.5°、相距 7m → (142.2,-72.5)；与“必须 x<144.5 且不入 7m 车道(z -81~-74)”约束取 (142.2,-72.4)"
+  },
+  "gateBarrier": {
+   "type": "boom-barrier ×2 + 行人闸机",
+   "in": {
+    "x": 148,
+    "z": -79.3,
+    "armLength": 3.5
+   },
+   "out": {
+    "x": 149.5,
+    "z": -75.8,
+    "armLength": 3.5
+   },
+   "pedestrian": {
+    "x": 149,
+    "z": -73.3,
+    "w": 2.6,
+    "h": 1.9
+   },
+   "note": "[8] 中两道白红道闸并列跨车道，右侧不锈钢格栅行人门挂白色横幅，旁边蓝底「行人、电动车 入口」牌。",
+   "confidence": "medium"
+  },
+  "signs": [
+   {
+    "id": "sign-stop",
+    "text": "校门通道 禁停汽车",
+    "type": "蓝底A字架",
+    "center": {
+     "x": 159.9,
+     "z": -72.3
+    },
+    "size": {
+     "w": 0.75,
+     "h": 1.05
+    },
+    "rotationY": 90,
+    "note": "校门通道 禁停汽车；位于门楼南墩东南侧前庭、贴地 A 字架，牌面朝东(朝街)",
+    "source": "照片 [1]（169.73,-79.11,yaw255.4）：两块 A 字牌在画面最左（方位≈285°）→ 门楼南侧前庭；DJI_0459_f1 左下角同样可见",
+    "method": "像素：A 字牌在 [1] 画面 x≈175~250（中心 210），偏轴 -19.9°（hfov 65°）→ 方位 235.5°；牌面 y≈740~860、距 12m → (159.9,-72.3)。x>154 保证在门外",
+    "confidence": "medium"
+   },
+   {
+    "id": "sign-evac",
+    "text": "学校安全疏散通道 禁止车辆占道",
+    "type": "蓝底A字架",
+    "center": {
+     "x": 160.6,
+     "z": -72.7
+    },
+    "size": {
+     "w": 0.75,
+     "h": 1.05
+    },
+    "rotationY": 90,
+    "note": "学校安全疏散通道 禁止车辆占道；与 sign-stop 并排(相距 0.7m)，略靠南",
+    "source": "照片 [1] 左下角两牌并列",
+    "confidence": "medium"
+   },
+   {
+    "id": "sign-pedestrian",
+    "text": "行人、电动车 入口",
+    "type": "蓝底横幅牌",
+    "center": {
+     "x": 157.6,
+     "z": -84
+    },
+    "size": {
+     "w": 1.1,
+     "h": 0.45
+    },
+    "rotationY": 180,
+    "note": "行人、电动车 入口（蓝底白箭头）；挂在北侧行人门横杆上，面朝南(朝前庭)",
+    "source": "照片 [9] 正中偏左(方位≈356°、距 12m) 与 [8] 右侧",
+    "confidence": "medium"
+   },
+   {
+    "id": "boards-north",
+    "text": "疫情防控/入学须知 三连展板",
+    "type": "蓝底展板组",
+    "center": {
+     "x": 160.5,
+     "z": -89.6
+    },
+    "size": {
+     "w": 0.9,
+     "h": 1.25
+    },
+    "rotationY": 90,
+    "note": "三连蓝底展板（疫情防控/入学须知）：门外前庭**北侧**、值班室以西，牌面朝东",
+    "source": "照片 [1] 画面右缘(方位≈350°，即北侧) 与 DJI_0459_f1 右下三连板",
+    "method": "像素：三连板在 [1] 画面 x≈1520~1660（中心 1590），偏轴 +63°（hfov 65°）→ 方位 318.4°；距 14m → (160.5,-89.6)，在门外前庭北侧",
+    "confidence": "medium"
+   },
+   {
+    "id": "banner-red",
+    "text": "欢迎各位家长莅临我校指导工作 / 新起点 新希望 新挑战 欢迎全体师生返校工作学习",
+    "type": "红底黄字横幅",
+    "note": "两条不同时间的节庆临时横幅，跨门洞悬挂于约 5.6m 高，不建模"
+   },
+   {
+    "id": "lanterns",
+    "text": "",
+    "type": "红色灯笼 ×4~5",
+    "note": "悬挂于门洞内约 6.5m 高的一条横杆上，节庆临时物，不建模"
+   },
+   {
+    "id": "boards-north-2",
+    "text": "疫情防控/入学须知 第2块",
+    "type": "蓝底展板",
+    "center": {
+     "x": 161.5,
+     "z": -88.8
+    },
+    "rotationY": 90,
+    "size": {
+     "w": 0.9,
+     "h": 1.25
+    },
+    "source": "照片 [1]/DJI_0459_f1 三连板",
+    "confidence": "medium"
+   },
+   {
+    "id": "boards-north-3",
+    "text": "疫情防控/入学须知 第3块",
+    "type": "蓝底展板",
+    "center": {
+     "x": 161.8,
+     "z": -88.5
+    },
+    "rotationY": 90,
+    "size": {
+     "w": 0.9,
+     "h": 1.25
+    },
+    "source": "照片 [1]/DJI_0459_f1 三连板",
+    "confidence": "medium"
+   }
+  ],
+  "inscriptionStone": {
+   "id": "inscription-wall",
+   "name": "「珠乡园丁的摇篮」题字墙",
+   "center": {
+    "x": 90.5,
+    "z": -78
+   },
+   "orientation": "面朝东(朝校门)",
+   "size": {
+    "lengthZ": 11.5,
+    "thickness": 0.5,
+    "heightPanel": 2.6,
+    "heightCap": 0.28
+   },
+   "text": "珠乡园丁的摇篮（金色行书大字，7 字）+ 右侧 3 字落款「林树瑶」（第 4 字「题」疑被铜牌遮挡）+ 深色铜牌 1 块",
+   "base": "墙脚红花绿篱花池，宽约 1.2m",
+   "confidence": "medium",
+   "basis": "DJI_0440_f2 正视帧：墙面板宽 770px、相机(112.08,-80.07)距 21.6m、HFOV 70.6° → 10.9m；取旧 data 的 11.5m。位置由 [6] 的 yaw 296.1° 与墙中心方位完全吻合反证(x=90.5,z=-78.0)。",
+   "legacyConflict": "旧 data 把该墙放在 (90.75,-62.75)，z 偏南 15.3m，与门楼同向偏移",
+   "note": "v2 细化；墙后有红色塑胶跑道与白色长楼；距门洞内约 64m(x 154.75→90.5)，沿棕榈道轴线。",
+   "signatureBasis": "DJI_0440_f2 放大(6~8×)：落款 3 字位于大字右下方 x 1015~1145, y 655~700；字形近「林树瑶」；其后紧接一块 1180~1215 深色铜牌，「题」字可能被其压住。置信度 medium-low，宁可不刻错。",
+   "signatureConfidence": "low"
+  },
+  "palms": {
+   "id": "palm-avenue",
+   "type": "Roystonea/大王椰风格高干棕榈",
+   "rows": [
+    {
+     "z": -72.7,
+     "xRange": [
+      100,
+      150
+     ],
+     "spacing": 8.5,
+     "note": "南排，与旧数据 gate-reference-palm-1(z=-72.7) 对齐"
+    },
+    {
+     "z": -82.3,
+     "xRange": [
+      100,
+      150
+     ],
+     "spacing": 8.5,
+     "note": "北排，与旧数据 gate-reference-palm-0(z=-82.3) 对齐"
+    },
+    {
+     "x": 96,
+     "zRange": [
+      -92,
+      -62
+     ],
+     "spacing": 9,
+     "note": "西侧南北向椰道(0441_f2)"
+    }
+   ],
+   "height": [
+    12,
+    17
+   ],
+   "trunkDiameter": 0.45,
+   "note": "三排：门内东西向主轴道两侧各一排(间距 8.5m±1)，西侧南北向椰道一排(0441_f2)。每株配 0.9~1.1m 直径的圆形花池/石鼓基座。旧 data 的 69 株 palm-1013 被放在 x≈-115~-87,z≈-76~-87，需整体搬迁到本表坐标。；两排棕榈以门洞中线 z=-77.5 对称(±4.8m)，与 entrance 大道轴一致。",
+   "confidence": "medium"
+  },
+  "lamps": {
+   "id": "globe-lamp",
+   "type": "五球/八球组合庭院灯",
+   "height": 8.6,
+   "positions": [
+    [
+     150.26,
+     -82.79
+    ],
+    [
+     129.76,
+     -82.79
+    ],
+    [
+     129.76,
+     -72.19
+    ]
+   ],
+   "note": "奶白圆球(直径约 0.42m)挂在黄铜/浅金弯臂上，杆身分段带环箍；航拍 0278 与 [4][5][7] 多张可见。三处坐标沿用旧 data 的 gateApproach.lamps(由 DJI_0278 派生的照片位)，均落在门内广场范围。；三处位置以 -77.5 对称，与门洞中轴吻合，无需改动。",
+   "confidence": "medium",
+   "clashNote": "**坐标冲突（待 scene 处理）**：(150.26,-82.79) 落在门楼实体 x 144.5~154 / z -87~-81 内，若按原值建会嵌进北塔。建议沿同一 z 轴西移到 x≈142.5（门楼西立面以西 2m），另一盏 (129.76,-82.79) 与 (129.76,-72.19) 不动。本 spec 暂保留旧值以与 HANDOFF §4.3 一致，只加提示，未擅自改。"
+  },
+  "bulletinBoard": {
+   "id": "bulletin-redtile",
+   "name": "红瓦报栏楼（含黑板报/宣传栏长廊）",
+   "status": "v3.1 重定（task-13）",
+   "center": {
+    "x": 102.0,
+    "z": -48.0
+   },
+   "footprint": {
+    "x": [
+     99.5,
+     104.5
+    ],
+    "z": [
+     -56.0,
+     -40.0
+    ]
+   },
+   "size": {
+    "depthX": 5.0,
+    "lengthZ": 16.0,
+    "eavesH": 3.4,
+    "ridgeH": 4.6,
+    "bays": 9,
+    "bayPitch": 1.78
+   },
+   "orientation": "面朝西（西立面 x=99.5 对着南北向棕榈道/椰道）",
+   "facade": {
+    "plane": "x=99.5",
+    "normal": "-x（西）",
+    "whiteTile": "100×200mm 白色方瓷砖横贴",
+    "bulletin": "连续玻璃报栏，约占层高 2/3（h 1.9m，分 9 跨，每跨 1.78m），内为黑底宣传画/黑板报；下方白色墙裙",
+    "张贴": "「学校疫情防控「十严禁」」等彩色 A3 张贴贴于第 2~3 跨"
+   },
+   "roof": {
+    "type": "红色琉璃筒瓦单坡/卷棚",
+    "pitch": "向院内(东)单坡约 18°",
+    "eaves": "白色滴水线 + 卷檐翘角（p3 左侧可见卷檐起翘）",
+    "ridgeH": 4.6,
+    "eavesH": 3.4
+   },
+   "relation": {
+    "toInscriptionWall": {
+     "dx": 11.5,
+     "dz": 29.5,
+     "dist": 31.7,
+     "note": "在「珠乡园丁」墙(90.5,-77.5)的东南约 32m"
+    },
+    "toPalmAvenue": {
+     "avenueCenterX": 95.0,
+     "gapToWestFace": 4.5,
+     "note": "位于南北向椰道东侧；西立面到路缘约 3.0m（含红砖人行带），与 DJI_0441_f2 左侧红瓦楼一致"
+    },
+    "toGate": {
+     "dx": -52.0,
+     "dz": 29.5,
+     "dist": 59.8,
+     "note": "在门洞(154,-77.5)西南约 60m"
+    }
+   },
+   "cameraConsistency": {
+    "p3(98.03,-67.61)": {
+     "inside": false,
+     "nearestM": 11.7,
+     "bearingToCenterDeg": 168.5,
+     "offsetFromYawDeg": 22.6,
+     "verdict": "自洽：p3 yaw145.9 时楼心在其右侧 22.6°（画面右侧），楼体近角仅 11.7m；与实拍中‘红瓦卷檐楼+黑报栏’出现在画面中部偏右一致"
+    },
+    "p4(98.73,-60.32)": {
+     "inside": false,
+     "nearestM": 4.4,
+     "verdict": "自洽：距最近角 4.4m，不贴脸；且不与门楼视线冲突"
+    },
+    "p5(102.59,-64.62)": {
+     "inside": false,
+     "nearestM": 8.6,
+     "verdict": "自洽：楼在其正南 8.6m"
+    },
+    "p6(108.04,-69.44)": {
+     "inside": false,
+     "nearestM": 13.9,
+     "losToWallBlocked": false,
+     "losNote": "p6→题字墙视线在 x=104.5 处 z≈-71.1，落在楼体(z -56~-40)之外，不遮挡"
+    },
+    "conclusion": "四个机位全部在楼外且无遮挡；原 v3 的 x101~106.5/z-81~-59 才是压机位的元凶"
+   },
+   "confidence": "medium",
+   "confidenceNote": "medium 的依据：DJI_0441_f2（机位 95.26,-62.54,yaw180，左侧红瓦楼+黑报栏、右侧白色 5~6 层楼）证明本楼在南北向椰道东侧、并向南延伸；p3/p4/p5/p6 四个机位全部排除在楼外。low 的风险点：楼的北端位置（z=-56 还是 -62）取决于 0441_f2 机位标注是否有 6m 误差，见 alternative",
+   "alternative": {
+    "footprint": {
+     "x": [
+      99.5,
+      104.5
+     ],
+     "z": [
+      -62.0,
+      -44.0
+     ]
+    },
+    "size": {
+     "lengthZ": 18.0
+    },
+    "why": "若采信 DJI_0441_f2『楼北端就在机位 z≈-62.5 处』，则北端应为 -62、长 18m；此时 p4 (98.73,-60.32) 距西立面仅 0.8m、落入 z 范围 → 与「p4 是开敞广场」矛盾，反过来要求 p4 机位 x 标注偏东约 5m。两说取一：本 spec 采 z -56~-40（四机位全自洽优先）",
+    "confidence": "low"
+   },
+   "note": "照片[3][5] + DJI_0441_f2；报栏文字/卷檐/瓦色见 crops/red_tile_house_p3.jpg"
+  },
+  "redTileHouse": {
+   "see": "bulletinBoard",
+   "note": "v2"
+  },
+  "water": {
+   "inRegion": false,
+   "note": "门区内无水体；北侧水渠/边州桥在 x<60 一带，属相邻区域"
+  },
+  "guardBooth-2": {
+   "id": "guard-booth-2",
+   "name": "北侧通道岗亭（[9] 画面最左）",
+   "center": {
+    "x": 147,
+    "z": -89.2
+   },
+   "size": {
+    "x": 2.6,
+    "y": 2.9,
+    "z": 3
+   },
+   "rotationY": 0,
+   "colors": {
+    "body": "#dfe3e6",
+    "base": "#2f6fb5",
+    "roof": "#c9cdd0"
+   },
+   "note": "位于校界 x≈147 一线、门楼北墩以北约 2m（z=-89.2 < -87 即出墩），与北侧道闸/行人门成一组；不是门洞旁那一个，勿与 guard-booth-1 混用",
+   "source": "照片 [9]（机位 158.23,-72.11,yaw0）：亭在画面最左，方位 326.5°、距 20m",
+   "method": "bearing = yaw - (1066-135)/2133*73 = -33.5° → 326.5°；distance 20.3m → (147.0,-89.2)，落在旧校界 (148.25,-64.82)~(141.65,-204.67) 上，符合“岗亭骑在围墙线上”",
+   "confidence": "medium"
+  },
+  "gatehouse-9": {
+   "id": "gatehouse-9",
+   "name": "门卫值班室（[9] 大理石独立小房）",
+   "kind": "独立单层/两层附房（非门楼本体，不在墩体内）",
+   "footprint": {
+    "x": [
+     159.5,
+     168.5
+    ],
+    "z": [
+     -88,
+     -83.5
+    ]
+   },
+   "center": {
+    "x": 164,
+    "z": -85.75
+   },
+   "size": {
+    "w_x": 9,
+    "d_z": 4.5,
+    "h": 7
+   },
+   "floors": 2,
+   "storey": 3.4,
+   "facade": {
+    "planeZ": -83.5,
+    "normal": "south(-z)",
+    "note": "南立面朝前庭，是 [9] 画面右侧那面墙"
+   },
+   "material": "marble-cladding（与门楼同款白灰大理石）+ 黑色花岗岩勒脚 1.0m",
+   "roof": "平屋顶，女儿墙 0.6m（[9] 顶部被画幅裁掉，高度按 2 层 7.0m 估）",
+   "window": {
+    "frame": "白色铝合金框（不是墨绿框）",
+    "size": {
+     "w": 1.25,
+     "h": 1.45
+    },
+    "panes": "2 列 × 2 行 + 上部亮子，中间竖梃；玻璃偏墨绿反射",
+    "glass": "#3f5a48 墨绿反射玻璃（框为白铝）",
+    "centerOnFacade": {
+     "x": 163.1,
+     "y": 1.35
+    },
+    "note": "[9] 中窗在画面 x1620~1850、y560~790；6 格推拉窗，窗台高约 1.35m"
+   },
+   "doors": {
+    "type": "单扇防盗门 + 0.9m 混凝土雨棚（[9] 画面 x 1180~1300 的深色门洞与上方挑板）",
+    "position": {
+     "x": 160.6,
+     "y": 1
+    }
+   },
+   "plaques": [
+    {
+     "id": "plq-room-1",
+     "text": "优秀学校",
+     "onFacadeZ": -83.45,
+     "x": 162,
+     "y": [
+      1.55,
+      2.35
+     ],
+     "size": {
+      "w": 0.92,
+      "h": 0.8
+     },
+     "color": "原木底金字(黄铜字)",
+     "px": "[9] x1505~1600, y520~620",
+     "confidence": "high"
+    },
+    {
+     "id": "plq-room-2",
+     "text": "×德学校（中字不清，疑「德育学校」）",
+     "onFacadeZ": -83.45,
+     "x": 161.2,
+     "y": [
+      1.35,
+      1.95
+     ],
+     "size": {
+      "w": 0.62,
+      "h": 0.6
+     },
+     "color": "深棕底金字",
+     "px": "[9] x1410~1490, y600~660",
+     "confidence": "low"
+    },
+    {
+     "id": "plq-room-3",
+     "text": "中国—联合国儿童基金会",
+     "onFacadeZ": -83.45,
+     "x": 162.3,
+     "y": [
+      1.05,
+      1.75
+     ],
+     "size": {
+      "w": 0.8,
+      "h": 0.6
+     },
+     "color": "墨绿底金框",
+     "px": "[9] x1400~1560, y640~690",
+     "confidence": "medium"
+    },
+    {
+     "id": "plq-room-4",
+     "text": "广西壮族自治区（教育厅 / 制牌年号）",
+     "onFacadeZ": -83.45,
+     "x": 166.5,
+     "y": [
+      1.55,
+      2.4
+     ],
+     "size": {
+      "w": 0.95,
+      "h": 0.85
+     },
+     "color": "深棕铜底金字",
+     "px": "[9] x1855~1980, y545~640",
+     "confidence": "medium"
+    },
+    {
+     "id": "plq-room-5",
+     "text": "职业技术学校 / 合格学校",
+     "onFacadeZ": -83.45,
+     "x": 166.4,
+     "y": [
+      0.95,
+      1.7
+     ],
+     "size": {
+      "w": 0.95,
+      "h": 0.75
+     },
+     "color": "深棕铜底金字",
+     "px": "[9] x1845~1985, y690~790",
+     "confidence": "medium"
+    }
+   ],
+   "note": "[9] 的 5 块铜牌/木牌按实测文字重排：优秀学校 / ×德学校(不清) / 中国—联合国儿童基金会 / 广西壮族自治区(教育厅) / 职业技术学校·合格学校；窗框为**白色铝合金**（v1 记成墨绿框有误），玻璃墨绿反射。左侧有单扇防盗门与混凝土雨棚。",
+   "source": "照片 [9]（158.23,-72.11,yaw0）；DJI_0459_f1/f2 右缘可作轮廓佐证",
+   "method": "南立面距机位 11.4m、在光轴右侧 20.7° → 中心 (164.0,-85.75)；墙面宽 9.0m 由 [9] 中墙面占画幅 43%（≈29°@11.4m=5.9m 到墙角，取 9.0m 含转角），高度按“勒脚线 1.0m + 2 层”估",
+   "confidence": "medium",
+   "conflictsWith": "spec.plq-inner-1..3（原写 x=145.15 门内侧墙）——v3 已把它们迁到这栋房的南立面，门内侧墙不再挂牌（见 plaques 修改）",
+   "footprintNote": "x>154 全在门外前庭北侧，不压校界（校界 x≈147）",
+   "plinth": {
+    "material": "黑色花岗岩",
+    "height": 1,
+    "note": "[9] 底部整段深色勒脚，比门楼 0.56m 高"
+   },
+   "joints": "白灰大理石 600×1200mm 板缝，细缝；墙面有明显灰纹走向"
+  }
+ },
+ "conflicts": [
+  {
+   "id": "c1-gate-z",
+   "severity": "high",
+   "old": "gate 节点中心 (154.75,-62.5)，宽9.5/深20/层数4（来自错误规划图东入口中心）",
+   "photo": "z=-77.5 的多源证据：①旧 roads.entrance 中心线 z≈-77.4；②门区棕榈 (gate-reference-palm) -82.3/-72.7 与 gateApproach.lamps -82.79/-72.19 全以 -77.5 对称；③照片[4] 按 -77.5 算机位→门洞方位 72.7°、门楼在画右 13.3° → 光轴 59.4°，与标注 59.9° 差 0.5°；④照片[8] 见门楼在机位以北；⑤DJI_0278_f1..f5 五帧轴向交会 z≈-75.7~-76.9、DJI_0459_f1/f2 低空正视 z≈-73.1~-74.8。",
+   "conclusion": "门洞中线 z=-77.5（旧图偏南 15.0m）；门楼东西进深由 20m 改为 9.5m、南北 19.0m（6+7+6）。**注**：照片[0]/[1] 的 CSV 标注 yaw（270.8/255.3）是按旧 −62.5/−75 轴算的方位角，与 −77.5 差 3~9°，属于**相机标定误差**，不能反过来当成门位证据；v3 已把这两张 yaw 改为 267.5/264.2。"
+  },
+  {
+   "id": "c2-inscription-wall",
+   "severity": "high",
+   "old": "题字墙 (90.75,-62.75)，长 11.5m",
+   "photo": "[6] 机位(108.04,-69.44) 标注 yaw 295.9，按墙中心(90.5,-78.0)算得 296.1（差0.2°）；DJI_0440_f2(112.08,-80.07,yaw265.9) 正视该墙，按墙(90.5,-78)算得 264.5（差1.4°）。",
+   "conclusion": "墙移到 (90.5,-78.0)，与门楼一起整体北移约15m；长度维持 11.5m。"
+  },
+  {
+   "id": "c3-old-lamps",
+   "severity": "low",
+   "old": "gateApproach.lamps 在 z=-82.79/-72.19",
+   "photo": "与门洞 z=-75 的走廊(宽约 10.6m)吻合",
+   "conclusion": "可沿用，与照片自洽。"
+  },
+  {
+   "id": "c4-track-position",
+   "severity": "high",
+   "old": "track 中心 (3.505,-83.982) 长177 宽87（东缘 x≈92）",
+   "photo": "DJI_0455_f2 从跑道上方朝东拍：跑道东缘紧贴题字墙，题字墙后即跑道；DJI_0440_f2 墙后 4~6m 即红色跑道内缘。",
+   "conclusion": "旧 track 中心偏西约 30~90m（旧数据把跑道放在 x≈1.5 一带）。跑道东缘应在 x≈86~88、z≈-80 附近，属相邻运动场区，本区只给边界提示。"
+  },
+  {
+   "id": "c5-gate-height",
+   "severity": "medium",
+   "old": "gate 高 15m（旧 scale 4.75/7.5/10 → 高15）",
+   "photo": "[1] 塔顶 y≈100px、基底 y≈1000px、门洞宽477px=7m → 68.1px/m → 13.2m；DJI_0459_f2 只能看到 10.9m 以内，拱顶 8.9m。",
+   "conclusion": "塔顶取 13.2m（±1.0），南墩 12.3m。"
+  },
+  {
+   "id": "c6-dup-photo",
+   "severity": "low",
+   "old": "CSV 把 [1][2] 登记为两张不同机位(169.73,-79.11,255.3 / 170.32,-75.1,288.1)",
+   "photo": "[1] 与 [2] 字节完全相同(md5 08ff9e50a708，236407 bytes)",
+   "conclusion": "实为同一张；只按 (169.73,-79.11,255.3) 建模与 QA。"
+  },
+  {
+   "id": "c7-yaw-contamination",
+   "severity": "medium",
+   "old": "部分标注 yaw 指向旧图门位(154.75,-62.5)",
+   "photo": "[7] 标注 118.1 指向旧门位，但画面门洞只在光轴右侧 3.4°，按新门位应为 106.2；[4] 标注 59.9 与新门位推算 62.2 差 2.3°（本张干净）。",
+   "conclusion": "相机 yaw 需按“门洞在画面中的实测角位”重算，spec 内已给校正值与依据。"
+  },
+  {
+   "id": "c9-v1-prop-frame",
+   "severity": "high",
+   "old": "v1 道具世界坐标混用两套轴：岗亭/道闸/A 字牌/展板以 -75 或 -62.5 系写入，且 inner-kiosk(147,-72.2)、sign-stop(151.3,-70.9)、boards(151.8,-85.5) 的 x 落在门楼实体(x144.5~154)甚至校园内",
+   "photo": "照片 [8]/[9]/[1]/DJI_0459_f1 反投影：岗亭必须在墩体以西 (142.2,-72.4)；门外牌子必须 x>154（A 字牌南侧(156.3,-72.2)、三连板北侧(156.6,-86.4)）",
+   "new": "guard-booth-1 (142.2,-72.4)、guard-booth-2 (147.0,-89.2)、sign-stop (159.9,-72.3)、sign-evac (160.6,-72.7)、boards (160.5,-89.6) 等；全部按门心 (154,-77.5) 重算。",
+   "conclusion": "全部按 localZ→worldZ=-77.5+localZ 与“x>154 才算门外”重算"
+  },
+  {
+   "id": "c10-room9",
+   "severity": "medium",
+   "old": "v1 把 [9] 的 3 块小匾放在门内侧墙 x=145.15（与门楼实体重叠），且没有那栋房",
+   "photo": "[9] 机位 (158.23,-72.11) 朝北：大理石墙在画面右侧 20.7°、距 11.4m → (159.5~168.5, z=-88~-83.5) 的独立值班室南立面；画面最左蓝白亭 = 校界岗亭 (147,-89.2)",
+   "new": "gatehouse-9 (164.0,-85.75) 9.0×4.5×7.0m；plq-inner-1..3 迁到其南立面 z=-83.45",
+   "conclusion": "机位 158.23,-72.11/yaw0 与世界关系是自洽的，v1 的“机位矛盾”实为缺房"
+  },
+  {
+   "id": "c11-cam8",
+   "severity": "high",
+   "old": "[8] 机位标注 (149.28,-70.63) 落在南墩 bbox(x144.5~154,z-74~-68) 内",
+   "photo": "实训大楼 27.5m 宽占 [8] 画幅 58% → 相距 33~35m；楼心在光轴左 13.7° → 方位 323°",
+   "new": "(143.2,-78.6,yaw337,h1.6,pitch3,fov55)",
+   "conclusion": "原标注不可用，按实拍反解"
+  }
+ ],
+ "openQuestions": [
+  {
+   "id": "q1",
+   "question": "门楼东立面 x 究竟是 154.0 还是 156~158？",
+   "state": "由 7m 门洞+DJI_0459_f2 的 500px 反推视距 21.4m（机位 175.38）→ 立面 x≈154.0；若改成 6.0m 门洞则会得到 x≈158。二者相差 4m，需用「题字墙(11.5m)在 84.9m 处的像素宽 230px」交叉锁定：11.5m→230px 给出 HFOV≈64.7°，7m→500px 给出 x≈151.8。折中取 x=154.0，误差 ±2.5m。"
+  },
+  {
+   "id": "q2",
+   "question": "塔楼圆窗到底 6 个还是 8 个？",
+   "state": "[1] 东立面可见 6 个（3 行×2 列，斜向错位），DJI_0459_f2 因画幅上限只显示 1 个完整洞。暂定 6 个，直径 1.1m。"
+  },
+  {
+   "id": "q3",
+   "question": "[9] 的机位/朝向为何与画面不自洽？",
+   "state": "若按标注 (158.23,-72.11) 朝北，右侧大理石墙不可能出现在画面右三分之一。推测机位记录有 6~10m 误差或 yaw 差 30°+。该张只用于牌匾文字与门内道闸取证。"
+  },
+  {
+   "id": "q4",
+   "question": "主题字落款三字？",
+   "state": "「何×昌」，中字分辨率不足；待更高分辨率素材（暂无）或现场确认。"
+  },
+  {
+   "id": "q5",
+   "question": "题字墙是否双面题字？",
+   "state": "DJI_0440_f2(墙东侧)与 DJI_0455_f2(墙西侧)都拍到金色「珠乡园丁的摇篮」。倾向双面同文，v2 处理。"
+  }
+ ],
+ "photoClassification": {
+  "gate": [
+   0,
+   1,
+   2,
+   8,
+   9
+  ],
+  "gate-plaza": [
+   3,
+   4,
+   5,
+   7
+  ],
+  "sports-inscription": [
+   6
+  ],
+  "east-dimension": [
+   10
+  ],
+  "duplicates": [
+   [
+    1,
+    2
+   ]
+  ],
+  "note": "QA 只对 classification=gate 的照片要求严格轮廓对齐；gate-plaza 允许 ±2m 环境误差；east-dimension 与 sports-inscription 不作门楼对齐。"
+ },
+ "qaPriority": {
+  "strict": [
+   1,
+   8,
+   9
+  ],
+  "medium": [
+   4,
+   7
+  ],
+  "loose": [
+   0,
+   5
+  ],
+  "referenceOnly": [
+   2,
+   3,
+   6,
+   10
+  ],
+  "aerial": [
+   "A6",
+   "A7",
+   "A3",
+   "A1"
+  ]
+ },
+ "crops": {
+  "root": "recon/gate/crops",
+  "key": {
+   "taskText": "gate_arch_text.jpg（主题字+落款）",
+   "arch": "gate_arch_ring.jpg（拱券断面/深棕拱腹）",
+   "front": "gate_front_0459f2.jpg / gate_front_0459f1.jpg（正立面全幅）",
+   "portholes": "gate_portholes_tower.jpg（塔楼圆洞窗 3 行 2 列）",
+   "plaques": "gate_main_plaques… gate_plaques_p9.jpg（门内侧牌匾组）",
+   "doors": "gate_doors_0459.jpg / gate_inner_gate.jpg（伸缩门+告示）",
+   "boom": "boom_barrier_p8.jpg，gate_lane_boom_p8.jpg",
+   "speedBump": "speed_bump_p1.jpg",
+   "signs": "gate_left_signs.jpg / gate_right_boards.jpg",
+   "plan": "gate_top_aerial_0278f1.jpg / gate_topdown_0458f1.jpg",
+   "inscriptionWall": "inscription_wall_0440.jpg / inscription_wall_p6.jpg",
+   "palmAvenue": "palm_avenue_0441.jpg / palms_planters_p7.jpg",
+   "redTileHouse": "red_tile_house_p3.jpg"
+  }
+ },
+ "cameras": [
+  {
+   "idx": 0,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBT090cGpuWXlOQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBT090cGpuWXlOQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 186.19,
+   "z": -76.38,
+   "yaw": 267.5,
+   "h": 1.6,
+   "pitch": 6,
+   "fov": 90,
+   "w": 1080,
+   "hPx": 2400,
+   "aspect": 0.45,
+   "imgW": 1080,
+   "imgH": 2400,
+   "confidence": "low",
+   "basis": "百度街景全景截图(1080x2400 竖裁)。机位→门洞中心 (154,-77.5) 方位角 atan2(-32.19,1.38)=267.5°，与标注 270.8 差 3.3° 属旧轴污染，取 267.5。全景裁切 + 底部水印，仅用于远景轮廓校核（fov/pitch 为估计）。",
+   "classification": "gate",
+   "yawAnnotated": 270.8,
+   "sourceType": "streetview-pano-crop",
+   "qaWeight": 0.4
+  },
+  {
+   "idx": 1,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBTk90cGp3SEtPQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBTk90cGp3SEtPQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 169.73,
+   "z": -79.11,
+   "yaw": 264.2,
+   "h": 1.65,
+   "pitch": 5.5,
+   "fov": 80,
+   "w": 1080,
+   "hPx": 1440,
+   "aspect": 0.75,
+   "imgW": 1080,
+   "imgH": 1440,
+   "confidence": "medium",
+   "basis": "百度街景近景截图。yaw 264.2=机位→门心(154,-77.5)方位。**fov 由透视反算为 80°**：门楼高 12.3m、眼高 1.65m、到立面 15.73m → 垂直张角 40.1°；照片中门楼占画面高 0.507（1080×1440），fov=40.1/0.507≈79°。v1 取 55° 会把两墩裁出画面，是 QA 尺度不符的根因。pitch 5.5 使门基底落在 y≈1000。",
+   "classification": "gate",
+   "yawAnnotated": 255.3,
+   "sourceType": "streetview-crop",
+   "qaWeight": 1,
+   "duplicateOf": null,
+   "yawConsistency": "annotated-yaw points to z≈-75.0; with gate at z=-77.5 expected bearing 264.2°, mismatch 9°",
+   "yawAnnotatedLegacy": 255.3,
+   "yawNote": "全景裁切导致画面中心≠光轴，因此以“指向门洞”定 yaw，不用画面偏移；门洞在画面略偏左约 2~3° 属裁切偏差"
+  },
+  {
+   "idx": 2,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBUE90cGpacWgqQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBUE90cGpacWgqQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 169.73,
+   "z": -79.11,
+   "yaw": 255.4,
+   "h": 1.65,
+   "pitch": 5.5,
+   "fov": 55,
+   "w": 1080,
+   "hPx": 1440,
+   "aspect": 0.75,
+   "imgW": 1080,
+   "imgH": 1440,
+   "confidence": "medium",
+   "basis": "与 [1] 为同一文件(md5 08ff9e50a708/字节数相同)，CSV 却标了第二套机位(170.32,-75.1,288.1)。本 spec 采用 [1] 的机位与 yaw；[2] 仅作重复条目保留，禁止用于独立 QA 结论。",
+   "classification": "gate",
+   "yawAnnotated": 288.1,
+   "sourceType": "streetview-crop",
+   "duplicateOf": 1,
+   "qaWeight": 0
+  },
+  {
+   "idx": 3,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBV090cGp4eW9NQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBV090cGp4eW9NQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 98.03,
+   "z": -67.61,
+   "yaw": 145.9,
+   "h": 1.65,
+   "pitch": 2,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "low",
+   "basis": "手机主摄(4:3, 26mm 等效, 垂直视场约55°)。主体为东南侧红瓦单层报栏楼，非门楼本体；yaw 沿用标注(朝东南)；机位贴近“珠乡园丁的摇篮”题字墙东北角。",
+   "classification": "gate-plaza",
+   "yawAnnotated": 145.9,
+   "sourceType": "phone",
+   "qaWeight": 0.3
+  },
+  {
+   "idx": 4,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBVU90cGozeEFzQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBVU90cGozeEFzQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 98.73,
+   "z": -60.32,
+   "yaw": 59.9,
+   "h": 1.65,
+   "pitch": 0,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "medium",
+   "basis": "v3 复核：按门洞 (154,-77.5) 算机位→门楼方位 72.7°，门楼在画面右 13.3° → 光轴 59.4°，与标注 59.9 差 0.5°（v2 的 -75 轴需 62.2，差 2.3°）。**本张独立支持 z=-77.5**，yaw 保持 59.9 不改。",
+   "classification": "gate-plaza",
+   "yawAnnotated": 59.9,
+   "sourceType": "phone",
+   "qaWeight": 0.8
+  },
+  {
+   "idx": 5,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBVk90cGpXUmNnQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBVk90cGpXUmNnQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 102.59,
+   "z": -64.62,
+   "yaw": 66.4,
+   "h": 1.65,
+   "pitch": 1,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "low",
+   "basis": "v3 复核：按门洞 (154,-77.5) 算方位 75.9°；门楼在该画面中被白瓷砖楼遮挡、像素定位不可靠，标注 66.4 与之差约 9.5°。**未获角位证据，按纪律不改 yaw**，qaWeight 降到 0.3，仅作环境取证。",
+   "classification": "gate-plaza",
+   "yawAnnotated": 66.4,
+   "sourceType": "phone",
+   "qaWeight": 0.3,
+   "yawUncertaintyDeg": 12
+  },
+  {
+   "idx": 6,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBWE90cGpsMGtJQ1EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBWE90cGpsMGtJQ1EhIQUAcXVuZ3o!.jpeg",
+   "x": 108.04,
+   "z": -69.44,
+   "yaw": 296,
+   "h": 1.65,
+   "pitch": 3,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "medium",
+   "basis": "手机主摄。主体为「珠乡园丁的摇篮」大理石题字墙；按机位→题字墙中心(90.5,-78.0)方位角 296.1°，与标注 295.9° 完全吻合(差值0.2°)，可反证题字墙位置。",
+   "classification": "sports-inscription",
+   "yawAnnotated": 295.9,
+   "sourceType": "phone",
+   "qaWeight": 0.3
+  },
+  {
+   "idx": 7,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBYU90cGpnbUhUQ0EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBYU90cGpnbUhUQ0EhIQUAcXVuZ3o!.jpeg",
+   "x": 98.91,
+   "z": -91.01,
+   "yaw": 103.8,
+   "h": 1.65,
+   "pitch": 0.5,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "medium",
+   "basis": "v3 复核：按门洞 (154,-77.5) 算方位 103.8°，门楼在画面右 3.4° → 光轴 100.4°；标注 118.1 指向旧门位。v3 取 103.8（指向门洞），不确定性 ±2°。",
+   "classification": "gate-plaza",
+   "yawAnnotated": 118.1,
+   "sourceType": "phone",
+   "qaWeight": 0.7
+  },
+  {
+   "idx": 8,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBZE90cGo0YWVoQ0EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBZE90cGo0YWVoQ0EhIQUAcXVuZ3o!.jpeg",
+   "x": 143.2,
+   "z": -78.6,
+   "yaw": 337,
+   "h": 1.6,
+   "pitch": 3,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "medium",
+   "basis": "实拍反解：实训大楼(119.15,-110.6,27.5m 宽)在 [8] 中占画幅 58% → 相距 33~35m；楼心在光轴左 13.7° → 方位 323° → 机位 (143.2,-78.6)、yaw 337。原标注 (149.28,-70.63) 落在南墩 bbox 内（x144.5~154,z-74~-68），不可用。",
+   "classification": "gate",
+   "yawAnnotated": 337.3,
+   "sourceType": "phone",
+   "qaWeight": 0.9,
+   "derivation": {
+    "method": "bearing+apparent-size 双约束",
+    "buildingSpanPx": 1250,
+    "buildingWidthM": 27.5,
+    "distanceM": [
+     33,
+     35
+    ],
+    "offsetDeg": -13.7,
+    "bearingToBuilding": 323
+   },
+   "poseNote": "机位在门洞西侧 1.4m 的车道内(x=143.2 比门楼西立面 144.5 更西 1.3m)，不穿模；yaw 337 使门洞在其右后、实训大楼居中偏左，与实拍一致"
+  },
+  {
+   "idx": 9,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpBZU90cGp1Li5tQ0EhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpBZU90cGp1Li5tQ0EhIQUAcXVuZ3o!.jpeg",
+   "x": 158.23,
+   "z": -72.11,
+   "yaw": 0,
+   "h": 1.6,
+   "pitch": 2,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "low",
+   "basis": "[9] 机位 (158.23,-72.11) yaw0 与世界关系**是自洽的**（v1 曾误判为矛盾）：朝北时画面右侧大理石墙 = 门外前庭北侧的值班室南立面 (159.5~168.5, z=-88~-83.5)，画面最左蓝白亭 = 校界上的 guard-booth-2 (147,-89.2)，正中行人门 = 北侧行人门 (157.6,-84)。缺的是这栋房与北侧那组设施，不是机位。",
+   "classification": "gate",
+   "yawAnnotated": 0,
+   "sourceType": "phone",
+   "qaWeight": 0.6,
+   "poseNote": "v1 曾误判“机位与画面不自洽”，已纠正：朝北时右侧大理石墙是门外值班室(gatehouse-9) 南立面，最左蓝白亭是校界岗亭 (147,-89.2)，正中是北侧行人门；缺的是设施而非机位错。yaw 保持 0。"
+  },
+  {
+   "idx": 10,
+   "file": "NR8AVjViQ1FBNE1EWTROREV5TWpESHE5eGpyUXlQRUEhIQUAcXVuZ3o!.jpeg",
+   "path": "D:/code/sfhp/标注整理/校门/NR8AVjViQ1FBNE1EWTROREV5TWpESHE5eGpyUXlQRUEhIQUAcXVuZ3o!.jpeg",
+   "x": 100.23,
+   "z": -147.23,
+   "yaw": 83.7,
+   "h": 1.55,
+   "pitch": 0,
+   "fov": 55,
+   "w": 2133,
+   "hPx": 1600,
+   "aspect": 1.333,
+   "imgW": 2133,
+   "imgH": 1600,
+   "confidence": "low",
+   "basis": "尺寸参考照片(带 0.5m/4m/4m 红色标注线)：东侧某楼(疑教师公寓/实训楼一带)入口+地下车库，不属门楼本体，归入东侧建筑区，此处仅登记机位。",
+   "classification": "east-dimension",
+   "yawAnnotated": 83.7,
+   "sourceType": "phone",
+   "qaWeight": 0
+  }
+ ],
+ "aerialCameras": [
+  {
+   "idx": "A1",
+   "file": "DJI_0278_f1_00h00m02s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0278_f1_00h00m02s.jpg",
+   "x": 175.19,
+   "z": -77.55,
+   "yaw": 264.7,
+   "h": 11,
+   "pitch": -46,
+   "fov": 43,
+   "w": 2720,
+   "hPx": 1530,
+   "aspect": 1.778,
+   "confidence": "medium",
+   "basis": "DJI_0278 f1..f5 为门外等高轴向后撤飞行；高度按门楼(13.2m)在画面中的透视关系估 9~13m，俯仰按地平线位于画面顶部估 -46°。用于门楼顶部/平面轮廓校核。",
+   "classification": "aerial",
+   "role": "gate-top"
+  },
+  {
+   "idx": "A2",
+   "file": "DJI_0278_f2_00h00m06s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0278_f2_00h00m06s.jpg",
+   "x": 170.63,
+   "z": -77.24,
+   "yaw": 261.3,
+   "h": 11,
+   "pitch": -46,
+   "fov": 43,
+   "w": 2720,
+   "hPx": 1530,
+   "aspect": 1.778,
+   "confidence": "medium",
+   "basis": "同 A1 连拍。",
+   "classification": "aerial",
+   "role": "gate-top"
+  },
+  {
+   "idx": "A3",
+   "file": "DJI_0278_f3_00h00m11s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0278_f3_00h00m11s.jpg",
+   "x": 168.51,
+   "z": -77.36,
+   "yaw": 266.6,
+   "h": 10.5,
+   "pitch": -47,
+   "fov": 43,
+   "w": 2720,
+   "hPx": 1530,
+   "aspect": 1.778,
+   "confidence": "medium",
+   "basis": "正对门楼的斜俯视帧：拱、题字、圆窗、红灯笼与门内题字墙同框，是形体主证据。",
+   "classification": "aerial",
+   "role": "gate-top"
+  },
+  {
+   "idx": "A4",
+   "file": "DJI_0278_f4_00h00m15s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0278_f4_00h00m15s.jpg",
+   "x": 166.97,
+   "z": -77.09,
+   "yaw": 266.5,
+   "h": 10,
+   "pitch": -47,
+   "fov": 43,
+   "w": 2720,
+   "hPx": 1530,
+   "aspect": 1.778,
+   "confidence": "medium",
+   "basis": "更近的同类帧。",
+   "classification": "aerial",
+   "role": "gate-top"
+  },
+  {
+   "idx": "A5",
+   "file": "DJI_0278_f5_00h00m19s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0278_f5_00h00m19s.jpg",
+   "x": 167.06,
+   "z": -77.36,
+   "yaw": 268,
+   "h": 9.5,
+   "pitch": -47.5,
+   "fov": 43,
+   "w": 2720,
+   "hPx": 1530,
+   "aspect": 1.778,
+   "confidence": "medium",
+   "basis": "最近的同类帧，门洞内纵深最清楚。",
+   "classification": "aerial",
+   "role": "gate-top"
+  },
+  {
+   "idx": "A6",
+   "file": "DJI_0459_f2_00h00m07s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0459_f2_00h00m07s.jpg",
+   "x": 175.38,
+   "z": -75.68,
+   "yaw": 267.2,
+   "h": 3.2,
+   "pitch": 0,
+   "fov": 43,
+   "w": 1920,
+   "hPx": 1080,
+   "aspect": 1.778,
+   "confidence": "high",
+   "basis": "门外低空正视帧，几何量测主基准：门洞 500px=7.0m(CAD)，据此得 0.0140 m/px；横幅 47px=0.66m 与标准横幅 0.6~0.7m 吻合。高度由地面线 y=780px 与俯角 0 假设得 3.2m。",
+   "classification": "aerial",
+   "role": "gate-elevation"
+  },
+  {
+   "idx": "A7",
+   "file": "DJI_0459_f1_00h00m03s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0459_f1_00h00m03s.jpg",
+   "x": 174.87,
+   "z": -73.64,
+   "yaw": 268.5,
+   "h": 2.2,
+   "pitch": 0,
+   "fov": 43,
+   "w": 1920,
+   "hPx": 1080,
+   "aspect": 1.778,
+   "confidence": "high",
+   "basis": "门外低空正视帧(略高)：可见减速带、蓝色告示牌、门内折叠门与题字墙，作 A6 的交叉校核。",
+   "classification": "aerial",
+   "role": "gate-elevation"
+  },
+  {
+   "idx": "A8",
+   "file": "DJI_0458_f1_00h00m03s.jpg",
+   "path": "D:/code/sfhp/标注整理/航拍/DJI_0458_f1_00h00m03s.jpg",
+   "x": 178.96,
+   "z": -86.57,
+   "yaw": 239.4,
+   "h": 42,
+   "pitch": -70,
+   "fov": 43,
+   "w": 1920,
+   "hPx": 1080,
+   "aspect": 1.778,
+   "confidence": "low",
+   "basis": "近垂直俯视帧。用于门楼占地轮廓、与街道/周边建筑的贴合关系；标注 yaw 与画面方位不完全自洽，只取其平面尺度(门楼总宽:路宽≈540:150px)。",
+   "classification": "aerial",
+   "role": "gate-plan"
+  }
+ ],
+ "environment": {
+  "note": "用户要求“环境优先、绝对 1:1”。下表每项给颜色样本(hex，取自原图像素)、尺寸区间与置信度；颜色样本用 crops 内同名裁切核对；hex 为 50/80 分位中值，非受光面会偏暗。",
+  "ground": {
+   "items": [
+    {
+     "id": "g-apron",
+     "name": "门外混凝土前庭",
+     "surface": "concrete(水泥抹面，细砂，无骨料裸露)",
+     "area": "x 154.75~165.5, z -88~-66",
+     "color": "#7b7970",
+     "colorSun": "#908e8a",
+     "joints": "可见 2 条横向伸缩缝，间距约 4.5m，缝宽 8~12mm，填缝料发灰黑",
+     "detail": "局部修补色差(深灰块)、轮胎痕(深色 v 形)、靠近门洞处地面有 1 处细裂缝(长约 2m)；地面另有 2 道深色轮胎痕（自街道向门洞方向收拢）与 3 处色差修补块（深灰 / 偏黄），是\"环境 1:1\"的评分点",
+     "confidence": "medium",
+     "basis": "DJI_0459_f1/f2 前庭地面 + [1] 近景"
+    },
+    {
+     "id": "g-inner-plaza",
+     "name": "门内广场水泥地坪",
+     "surface": "concrete",
+     "area": "x 95~150, z -94~-60",
+     "color": "#a79f92",
+     "colorDark": "#888276",
+     "joints": "大方格分缝 4~6m；旧修补块色差明显(偏深灰/偏黄)",
+     "detail": "广场中部有一道纵向旧裂缝([7] 画面中央偏左)；靠棕榈道一侧有较新的水泥补板；广场亦可见 2 处修补块与 1 条旧切缝(近乎南北向)",
+     "confidence": "medium",
+     "basis": "[4][7] 前景地面"
+    },
+    {
+     "id": "g-palm-road",
+     "name": "棕榈道水泥路面",
+     "surface": "concrete",
+     "area": "x 100~154.75, z -81~-74(宽7m)",
+     "color": "#8a857c",
+     "marking": "单条黄色中心虚线，线宽 0.15m，段长约 2m、间隔约 2m；边缘另有黄色边线",
+     "detail": "路缘石为浅灰石质，高 0.12m、宽 0.3m；路两侧红色地砖人行带",
+     "confidence": "medium",
+     "basis": "[4][5][7]、DJI_0455_f2、DJI_0441_f2"
+    },
+    {
+     "id": "g-street",
+     "name": "东圩路(沥青)",
+     "surface": "asphalt",
+     "color": "#2e2f33",
+     "marking": "黄色中心线(实线)在 x≈171.5；白色路缘边线",
+     "lane": "双向 2 车道，总宽约 12m",
+     "confidence": "medium",
+     "basis": "DJI_0278_f1、DJI_0458_f1 航拍"
+    },
+    {
+     "id": "g-speedbump",
+     "name": "减速带",
+     "type": "铸钢/橡胶模块式，黑黄相间",
+     "pos": {
+      "x": 162,
+      "z": -77.5
+     },
+     "size": {
+      "w_x": 0.35,
+      "len_z": 16,
+      "h": 0.06
+     },
+     "segments": 26,
+     "color": "#1f1f22 / #c9a227",
+     "confidence": "medium",
+     "basis": "DJI_0459_f1 前庭整条跨越；[1] 近景可见黑白分段",
+     "altReading": "也可能是“黑黄相间铸铁排水沟盖板条”（scene-engineer 现场核对倾向此解）；两者外形近似（宽 0.3~0.35m、贴地、分段），建议模型同时表达为一条 0.35m 宽的黑黄金属条带，标注“减速带/排水沟盖板”，待现场确认"
+    },
+    {
+     "id": "g-drain",
+     "name": "排水坡/雨水口",
+     "note": "前庭整体向街道方向起坡(约1.5%)；门内广场西侧有 1 处条形雨水篦子(约 0.4x1.2m)，位于 [7] 画面偏右下",
+     "confidence": "low"
+    },
+    {
+     "id": "g-manhole",
+     "name": "井盖",
+     "note": "门外前庭右下方可见 1 个圆形铸铁井盖(直径约 0.7m)，颜色 #5d5c57",
+     "pos": {
+      "x": 160.5,
+      "z": -81
+     },
+     "confidence": "low"
+    }
+   ]
+  },
+  "paving": {
+   "items": [
+    {
+     "id": "p-marble",
+     "name": "门楼白灰大理石薄板",
+     "module": "600~900mm 板缝，斜向灰纹",
+     "color": "#d5d9da",
+     "colorShade": "#a9a9a6",
+     "joint": "#8b8b88",
+     "roughness": 0.42,
+     "where": "门楼两侧墩东立面/门洞侧壁/拱上题字带",
+     "confidence": "high",
+     "basis": "DJI_0459_f1/f2、[1] 原图；crops/gate_left_pier_0459.jpg"
+    },
+    {
+     "id": "p-band",
+     "name": "题字带石材面",
+     "module": "板缝与墩一致",
+     "color": "#cbcfd0",
+     "where": "拱上 band 立面",
+     "confidence": "high"
+    },
+    {
+     "id": "p-soffit",
+     "name": "拱腹/拱圈面色",
+     "color": "#7d6a56",
+     "note": "偏棕的涂装或深色石材，与白色石材形成明显色差；[1]/0459 均可见",
+     "confidence": "medium",
+     "basis": "crops/gate_arch_ring.jpg 目视"
+    },
+    {
+     "id": "p-plinth",
+     "name": "黑色花岗岩勒脚",
+     "module": "800~1000mm 板",
+     "color": "#393a35",
+     "height": 0.56,
+     "where": "两侧墩底部一圈，兼作门洞侧壁下段",
+     "confidence": "high"
+    },
+    {
+     "id": "p-white-tile",
+     "name": "红瓦报栏楼白瓷砖",
+     "module": "100x200mm 方砖横贴",
+     "color": "#cdc9c2",
+     "joint": "#b7b3ac",
+     "where": "红瓦楼外墙",
+     "confidence": "medium"
+    },
+    {
+     "id": "p-gray-tile",
+     "name": "周边住宅浅灰瓷砖",
+     "module": "方形 100mm",
+     "color": "#c9ccc9",
+     "where": "北墩后方 6 层住宅、门内外相邻楼",
+     "confidence": "medium"
+    },
+    {
+     "id": "p-brick",
+     "name": "红褐色透水地砖人行带",
+     "module": "200x100mm，错缝/人字铺",
+     "color": "#7d6052",
+     "joint": "#6b6259",
+     "width": 3,
+     "where": "门内棕榈道人行道(两侧)、门外北侧人行带",
+     "confidence": "high",
+     "basis": "[4][5][7] 近景"
+    },
+    {
+     "id": "p-curb",
+     "name": "路缘石",
+     "module": "300x120mm 石质(花岗岩)",
+     "color": "#b8b6ae",
+     "where": "棕榈道与人行道交界、前庭与街道交界",
+     "confidence": "high"
+    }
+   ]
+  },
+  "planting": {
+   "items": [
+    {
+     "id": "pl-palm",
+     "name": "高干棕榈(大王椰风格)",
+     "count": 13,
+     "positions": [
+      [
+       101,
+       -72.7
+      ],
+      [
+       110,
+       -72.5
+      ],
+      [
+       118.5,
+       -72.6
+      ],
+      [
+       127,
+       -72.8
+      ],
+      [
+       136,
+       -72.6
+      ],
+      [
+       145,
+       -72.7
+      ],
+      [
+       106,
+       -82.4
+      ],
+      [
+       114.5,
+       -82.3
+      ],
+      [
+       123,
+       -82.5
+      ],
+      [
+       131.5,
+       -82.3
+      ],
+      [
+       140,
+       -82.4
+      ],
+      [
+       148,
+       -82.2
+      ],
+      [
+       96,
+       -68
+      ]
+     ],
+     "spacing": 8.5,
+     "height": [
+      12,
+      17
+     ],
+     "crownDiameter": [
+      5.5,
+      7.5
+     ],
+     "trunkDiameter": 0.45,
+     "lean": "0~4°不等，多数略向道路倾斜",
+     "color": {
+      "trunk": "#ccccce",
+      "crown": "#3f4a3d"
+     },
+     "base": "每株 1.0~1.2m 直径圆环形花池(内填土，略低于铺装 30mm)或石鼓基座(直径 0.55m)",
+     "confidence": "medium",
+     "basis": "[4][5][7] 与 DJI_0441_f2/0455_f2；旧 data 的 palm-1013 需整体迁到这里"
+    },
+    {
+     "id": "pl-hedge",
+     "name": "修剪球状绿篱(细叶榕/九里香类)",
+     "count": 18,
+     "note": "棕榈树池之间与红瓦楼前连续布置，球径 0.8~1.2m、高 0.6~0.9m",
+     "color": "#727363",
+     "confidence": "medium"
+    },
+    {
+     "id": "pl-cycad",
+     "name": "苏铁",
+     "count": 2,
+     "pos": [
+      [
+       103.5,
+       -69.7
+      ],
+      [
+       104,
+       -74.2
+      ]
+     ],
+     "size": {
+      "h": 1.4,
+      "crown": 1.6
+     },
+     "color": "#4e5c3a",
+     "confidence": "medium",
+     "basis": "[3] 红瓦楼前"
+    },
+    {
+     "id": "pl-redleaf",
+     "name": "红背桂/红花绿篱花池",
+     "where": "题字墙墙脚(长约 13m, 宽 1.2m, z≈-78)",
+     "color": "#7a3f3f",
+     "confidence": "medium",
+     "basis": "DJI_0440_f2 墙脚红绿带状"
+    },
+    {
+     "id": "pl-broadleaf",
+     "name": "阔叶乔木(榕/樟)",
+     "count": 4,
+     "pos": [
+      [
+       97,
+       -64
+      ],
+      [
+       99.5,
+       -77.5
+      ],
+      [
+       107,
+       -82
+      ],
+      [
+       92,
+       -72
+      ]
+     ],
+     "size": {
+      "h": [
+       8,
+       12
+      ],
+      "crown": [
+       6,
+       9
+      ]
+     },
+     "confidence": "low",
+     "basis": "[3][6] 与 0440_f2 两侧大树"
+    },
+    {
+     "id": "pl-weeds",
+     "name": "铺装缝杂草",
+     "note": "红砖缝、路缘石根部有零星杂草(高 5~15cm)，不建模，可用贴图/顶点色表达",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "furniture": {
+   "items": [
+    {
+     "id": "fu-lamp-globe",
+     "name": "五球组合庭院灯",
+     "count": 3,
+     "pos": [
+      [
+       150.26,
+       -82.79
+      ],
+      [
+       129.76,
+       -82.79
+      ],
+      [
+       129.76,
+       -72.19
+      ]
+     ],
+     "height": 8.6,
+     "pole": "分段收分柱，浅金/黄铜色，带 3 道环箍，底径 0.34m",
+     "globes": {
+      "count": 5,
+      "diameter": 0.42,
+      "color": "#e6e0cc",
+      "note": "奶白磨砂玻璃球，中间 1 个更高，四周 4 个略低；[7] 中可见杆顶另有一球"
+     },
+     "color": {
+      "pole": "#b9a06a"
+     },
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-booth",
+     "name": "门卫岗亭",
+     "count": 3,
+     "pos": [
+      [
+       142.2,
+       -72.4
+      ],
+      [
+       147,
+       -89.2
+      ],
+      [
+       112,
+       -70
+      ]
+     ],
+     "size": {
+      "w": 3,
+      "h": 2.9,
+      "d": 2.4
+     },
+     "color": {
+      "body": "#dfe3e6",
+      "base": "#2f6fb5",
+      "roof": "#c9cdd0"
+     },
+     "note": "v3：门内侧 (142.2,-72.4) + 校界北侧 (147.0,-89.2) + 广场 (112.0,-70.0) 共 3 处",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-bin",
+     "name": "不锈钢双桶垃圾桶",
+     "count": 2,
+     "pos": [
+      [
+       110,
+       -82.4
+      ],
+      [
+       141.6,
+       -82.4
+      ]
+     ],
+     "size": {
+      "w": 0.7,
+      "h": 0.75,
+      "d": 0.35
+     },
+     "color": "#b7b9ba",
+     "note": "立杆式双分类桶，杆高 1.1m；[4][5] 均可见于棕榈道边",
+     "confidence": "high"
+    },
+    {
+     "id": "fu-boom",
+     "name": "道闸×2",
+     "pos": [
+      [
+       144.6,
+       -80.5
+      ],
+      [
+       145.4,
+       -74.6
+      ]
+     ],
+     "size": {
+      "arm": 3.5,
+      "box": [
+       0.35,
+       1.05,
+       0.3
+      ]
+     },
+     "color": "#e8e8e8 / #d03a2e",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-turnstile",
+     "name": "行人闸机/三辊闸",
+     "pos": [
+      [
+       146.2,
+       -81.6
+      ]
+     ],
+     "size": {
+      "w": 2.6,
+      "h": 1.9
+     },
+     "note": "不锈钢格栅门+侧立柱，蓝色「行人、电动车 入口」牌",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-signs",
+     "name": "蓝色告示牌/展板",
+     "count": 5,
+     "pos": [
+      [
+       159.9,
+       -72.3
+      ],
+      [
+       160.6,
+       -72.7
+      ],
+      [
+       160.5,
+       -89.6
+      ],
+      [
+       160.8,
+       -88.8
+      ],
+      [
+       161.1,
+       -88.5
+      ]
+     ],
+     "color": "#1f5fa8",
+     "confidence": "high",
+     "note": "v3：A 字牌 2 在门外前庭南侧(159.9,-72.3)/(160.6,-72.7)，三连展板在北侧(160.5,-89.6)起；全部 x>154"
+    },
+    {
+     "id": "fu-board-black",
+     "name": "黑底宣传栏/黑板报长廊",
+     "where": "红瓦楼西立面",
+     "size": {
+      "h": 1.6,
+      "len": 20
+     },
+     "color": "#2a2a2c + 彩色画报",
+     "note": "白色琉璃瓦檐口下连续玻璃框，内为黑色底板+彩色宣传画；上方贴「学校疫情防控「十严禁」」",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-bike",
+     "name": "自行车/电动车停放",
+     "count": 6,
+     "pos": [
+      [
+       97.5,
+       -66
+      ],
+      [
+       98.6,
+       -66.6
+      ],
+      [
+       99.4,
+       -67.2
+      ],
+      [
+       100.2,
+       -74.5
+      ],
+      [
+       101,
+       -75.2
+      ],
+      [
+       148,
+       -62.5
+      ]
+     ],
+     "note": "零散停放于红瓦楼前与门内栏杆处；建议作为可复现摆件(低优先)",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-flags",
+     "name": "旗杆/电杆",
+     "note": "门楼上方有 1 根细杆(约 8m)与横跨前庭的黑色电缆束(3~5 根，架高约 6.5m)，另在街道侧有水泥电杆",
+     "confidence": "low"
+    },
+    {
+     "id": "fu-wire",
+     "name": "架空电缆",
+     "note": "[1]/DJI_0459_f1 中横穿画面的黑色线束，高度约 6.5m，方向近东西，建议用细管+悬垂曲线表达",
+     "confidence": "medium"
+    },
+    {
+     "id": "fu-cables",
+     "name": "架空黑色电缆 2~3 条",
+     "pos": [
+      [
+       161,
+       -77.5
+      ]
+     ],
+     "span": {
+      "from": [
+       150,
+       -84.5
+      ],
+      "to": [
+       168,
+       -70.5
+      ]
+     },
+     "height": [
+      4.5,
+      6.2
+     ],
+     "sag": 0.35,
+     "diameter": 0.03,
+     "count": 3,
+     "color": "#1b1b1a",
+     "note": "[9] 前景最明显：2~3 条黑线斜跨画面下部；DJI_0459_f1 亦可见横穿前庭。建议用 3 条 CatmullRom 曲线（半径 0.015~0.02m）表达，不占太多面。",
+     "confidence": "high"
+    }
+   ]
+  },
+  "attachments": {
+   "items": [
+    {
+     "id": "at-plaques-6",
+     "name": "门楼金色牌匾 6 块",
+     "note": "东立面 4 块竖牌(2 南墩 + 2 北墩，见 gate.plaques plq-s1/s2/n1/n2)；门内侧墙 3~6 块木框/铜牌小匾(文明学校/师德学校/广西…合格学校)，见 plq-inner-*",
+     "confidence": "high"
+    },
+    {
+     "id": "at-ac",
+     "name": "空调外机",
+     "count": ">10",
+     "where": "红瓦楼后方 5~6 层白瓷砖住宅西立面与实训大楼侧墙",
+     "size": {
+      "w": 0.8,
+      "h": 0.6
+     },
+     "color": "#cfcec6",
+     "confidence": "high",
+     "basis": "DJI_0441_f2 右侧白楼密集外机"
+    },
+    {
+     "id": "at-grille",
+     "name": "防盗窗/铁栅",
+     "where": "红瓦楼侧老灰楼、周边住宅",
+     "color": "#4a4a48",
+     "confidence": "medium"
+    },
+    {
+     "id": "at-pipe",
+     "name": "白色 PVC 落水管/线管",
+     "where": "门楼两侧墩立面竖管(2~4 根，直径 50~75mm)、北墩外侧白色竖向线槽",
+     "color": "#e2e2df",
+     "confidence": "high",
+     "basis": "crops/gate_right_pier_0459.jpg"
+    },
+    {
+     "id": "at-camera",
+     "name": "监控摄像头",
+     "count": 2,
+     "note": "门洞上方/南墩壁面各 1 个（球机+支架），[9] 与 DJI_0459 可见",
+     "color": "#e9e9e6",
+     "confidence": "medium"
+    },
+    {
+     "id": "at-louver",
+     "name": "铝合金百叶/通风口",
+     "where": "北墩东立面 2 处(0.6x0.9m)",
+     "color": "#8f8f8c",
+     "confidence": "low"
+    },
+    {
+     "id": "at-canopy",
+     "name": "实训大楼入口雨棚",
+     "pos": [
+      [
+       116,
+       -95
+      ]
+     ],
+     "size": {
+      "w": 12,
+      "d": 6,
+      "h": 4.2
+     },
+     "color": "#c9bda7",
+     "confidence": "medium"
+    }
+   ]
+  },
+  "backdrop": {
+   "note": "远景不必精确建模，但下列体块必须在背景层出现(按方位/高度/颜色给出)",
+   "items": [
+    {
+     "id": "bd-north-tower",
+     "name": "北墩正后方 6 层白瓷砖住宅",
+     "pos": {
+      "x": 149,
+      "z": -92
+     },
+     "size": {
+      "w": 18,
+      "h": 19,
+      "d": 14
+     },
+     "color": "#c9ccc9",
+     "feature": "防盗窗+空调外机+平屋顶水箱",
+     "confidence": "medium"
+    },
+    {
+     "id": "bd-east-commercial",
+     "name": "东圩路东侧 4~8 层商住楼",
+     "size": {
+      "h": [
+       12,
+       26
+      ]
+     },
+     "color": "#cfcac2 / #c6a794 / #b6bdc0",
+     "note": "沿街连续，是 [1]/[0] 背景的主要城市界面",
+     "confidence": "medium"
+    },
+    {
+     "id": "bd-old-gray",
+     "name": "门内南侧老灰楼群(4~5 层)",
+     "pos": {
+      "x": 110,
+      "z": -55
+     },
+     "size": {
+      "h": 13
+     },
+     "color": "#b9b8b2",
+     "feature": "深红褐色窗套、白灰抹面、局部剥落",
+     "confidence": "medium",
+     "basis": "[4][7] 中景"
+    },
+    {
+     "id": "bd-training",
+     "name": "实训大楼(7 层暖灰瓷砖+蓝色玻璃中庭)",
+     "pos": {
+      "x": 119.15,
+      "z": -110.6
+     },
+     "size": {
+      "w": 27.5,
+      "d": 55.2,
+      "h": 28
+     },
+     "color": "#b3a493 / #3d6e8c",
+     "confidence": "high",
+     "basis": "[8]、DJI_0443_f3"
+    },
+    {
+     "id": "bd-redtile-row",
+     "name": "红瓦单层建筑列",
+     "pos": {
+      "x": 102.0,
+      "z": -48.0
+     },
+     "size": {
+      "len": 16.0,
+      "h": 4.6
+     },
+     "color": {
+      "roof": "#936568",
+      "wall": "#cdc9c2"
+     },
+     "confidence": "medium",
+     "note": "v3.1：中心与 footprint 见 surroundings.bulletinBoard；檐高 3.4 / 脊高 4.6"
+    },
+    {
+     "id": "bd-track-edge",
+     "name": "红色塑胶跑道东缘 + 白色长楼",
+     "pos": {
+      "x": 88,
+      "z": -80
+     },
+     "note": "题字墙后 4~6m 即跑道内缘；白色长楼在跑道对面(z≈-55~-105, x≈40~70)",
+     "confidence": "medium"
+    },
+    {
+     "id": "bd-far-city",
+     "name": "远城市天际线(10~25 层高层)",
+     "note": "多处分层剪影，仅在航拍与远景照片可见；用 2~3 层低模+灰蓝雾化即可",
+     "confidence": "medium"
+    }
+   ]
+  }
+ },
+ "propList": [
+  {
+   "id": "pr-01",
+   "type": "globe-lamp",
+   "pos": [
+    150.26,
+    -82.79
+   ],
+   "rot": 0,
+   "size": {
+    "h": 8.6,
+    "w": 1.5
+   },
+   "color": "#e6e0cc / #b9a06a",
+   "conf": "medium",
+   "note": "五球灯，门内广场北侧"
+  },
+  {
+   "id": "pr-02",
+   "type": "globe-lamp",
+   "pos": [
+    129.76,
+    -82.79
+   ],
+   "rot": 0,
+   "size": {
+    "h": 8.6,
+    "w": 1.5
+   },
+   "color": "#e6e0cc / #b9a06a",
+   "conf": "medium",
+   "note": "五球灯，广场中部"
+  },
+  {
+   "id": "pr-03",
+   "type": "globe-lamp",
+   "pos": [
+    129.76,
+    -72.19
+   ],
+   "rot": 0,
+   "size": {
+    "h": 8.6,
+    "w": 1.5
+   },
+   "color": "#e6e0cc / #b9a06a",
+   "conf": "medium",
+   "note": "五球灯，棕榈道北侧"
+  },
+  {
+   "id": "pr-04",
+   "type": "guard-booth",
+   "pos": [
+    142.2,
+    -72.4
+   ],
+   "rot": 90,
+   "size": {
+    "w": 3,
+    "d": 2.4,
+    "h": 2.9
+   },
+   "color": "#dfe3e6 / #2f6fb5",
+   "conf": "medium",
+   "source": "[8] 反投影；见 surroundings.guardBooth",
+   "note": "门内侧车道旁岗亭；x<144.5 不嵌墩、z=-72.4 在车道南缘外 1.6m"
+  },
+  {
+   "id": "pr-05",
+   "type": "guard-booth",
+   "pos": [
+    112,
+    -70
+   ],
+   "rot": 90,
+   "size": {
+    "w": 3,
+    "d": 2.4,
+    "h": 2.9
+   },
+   "color": "#dfe3e6 / #2f6fb5",
+   "conf": "low",
+   "note": "[4]/[5] 广场左侧蓝白亭"
+  },
+  {
+   "id": "pr-06",
+   "type": "boom-barrier",
+   "pos": [
+    144.6,
+    -80.5
+   ],
+   "rot": 0,
+   "size": {
+    "arm": 3.5,
+    "h": 1.05
+   },
+   "color": "#e8e8e8 / #d03a2e",
+   "conf": "medium",
+   "source": "[8] 画面前景双杆（近相机 2~4m）",
+   "note": "进向道闸，杆臂朝 +z 横跨北半车道；post 在门楼西立面以西 0.1m 的门洞内"
+  },
+  {
+   "id": "pr-07",
+   "type": "boom-barrier",
+   "pos": [
+    145.4,
+    -74.6
+   ],
+   "rot": 180,
+   "size": {
+    "arm": 3.5,
+    "h": 1.05
+   },
+   "color": "#e8e8e8 / #d03a2e",
+   "conf": "medium",
+   "source": "[8] 画面前景右杆",
+   "note": "出向道闸，杆臂朝 -z 横跨南半车道"
+  },
+  {
+   "id": "pr-08",
+   "type": "pedestrian-gate",
+   "pos": [
+    146.2,
+    -81.6
+   ],
+   "rot": 0,
+   "size": {
+    "w": 2.6,
+    "h": 1.9
+   },
+   "color": "#b9bdc0",
+   "conf": "low",
+   "source": "[9] 正中金属格栅门（该处更可能属北侧行人门）",
+   "note": "门内行人/电动车门；与北侧门(pr-08b)二者取其一实施，勿同时建"
+  },
+  {
+   "id": "pr-09",
+   "type": "sliding-gate",
+   "pos": [
+    149.4,
+    -77.5
+   ],
+   "rot": 0,
+   "size": {
+    "w": 6.8,
+    "h": 1.75
+   },
+   "color": "#9aa0a4",
+   "conf": "high",
+   "note": "伸缩门跨 7m 门洞，高 1.75m 全高贯通（v1 只剩底格栅需补全）"
+  },
+  {
+   "id": "pr-10",
+   "type": "blue-a-frame-sign",
+   "pos": [
+    159.9,
+    -72.3
+   ],
+   "rot": 90,
+   "size": {
+    "w": 0.75,
+    "h": 1.05
+   },
+   "color": "#1f5fa8",
+   "conf": "medium",
+   "note": "「校门通道 禁停汽车」，x>154 在门外前庭南侧",
+   "source": "[1] 左下两块 A 字牌"
+  },
+  {
+   "id": "pr-11",
+   "type": "blue-a-frame-sign",
+   "pos": [
+    160.6,
+    -72.7
+   ],
+   "rot": 90,
+   "size": {
+    "w": 0.75,
+    "h": 1.05
+   },
+   "color": "#1f5fa8",
+   "conf": "medium",
+   "note": "「学校安全疏散通道 禁止车辆占道」",
+   "source": "[1] 左下两块 A 字牌"
+  },
+  {
+   "id": "pr-12",
+   "type": "blue-board",
+   "pos": [
+    160.5,
+    -89.6
+   ],
+   "rot": 90,
+   "size": {
+    "w": 0.9,
+    "h": 1.25
+   },
+   "color": "#2a6cb0",
+   "conf": "medium",
+   "source": "[1] 画面右缘三连板",
+   "note": "蓝底展板 1/3，门外前庭北侧"
+  },
+  {
+   "id": "pr-13",
+   "type": "blue-board",
+   "pos": [
+    160.8,
+    -88.8
+   ],
+   "rot": 90,
+   "size": {
+    "w": 0.9,
+    "h": 1.25
+   },
+   "color": "#2a6cb0",
+   "conf": "medium",
+   "source": "[1] 右缘三连板",
+   "note": "展板 2/3"
+  },
+  {
+   "id": "pr-14",
+   "type": "blue-board",
+   "pos": [
+    161.1,
+    -88.5
+   ],
+   "rot": 90,
+   "size": {
+    "w": 0.9,
+    "h": 1.25
+   },
+   "color": "#2a6cb0",
+   "conf": "medium",
+   "source": "[1] 右缘三连板",
+   "note": "展板 3/3"
+  },
+  {
+   "id": "pr-15",
+   "type": "trash-bin",
+   "pos": [
+    110,
+    -82.4
+   ],
+   "rot": 0,
+   "size": {
+    "w": 0.7,
+    "h": 1.1
+   },
+   "color": "#b7b9ba",
+   "conf": "medium",
+   "source": "[4][5] 棕榈道边",
+   "note": "垃圾桶位于北侧人行带 z=-82.4（v1 的 -71.4 落在南带内、下方紧邻花池）"
+  },
+  {
+   "id": "pr-16",
+   "type": "trash-bin",
+   "pos": [
+    141.6,
+    -82.4
+   ],
+   "rot": 0,
+   "size": {
+    "w": 0.7,
+    "h": 1.1
+   },
+   "color": "#b7b9ba",
+   "conf": "low",
+   "source": "[4] 门内侧远处一只",
+   "note": "门内近门段垃圾桶"
+  },
+  {
+   "id": "pr-17",
+   "type": "speed-bump",
+   "pos": [
+    161.8,
+    -77.5
+   ],
+   "rot": 0,
+   "size": {
+    "w_x": 0.35,
+    "len": 16,
+    "h": 0.06
+   },
+   "color": "#1f1f22 / #c9a227",
+   "conf": "medium",
+   "source": "DJI_0459_f1 前庭横条",
+   "note": "减速带/排水沟盖条"
+  },
+  {
+   "id": "pr-18",
+   "type": "palm",
+   "pos": [
+    101,
+    -72.7
+   ],
+   "size": {
+    "h": 14,
+    "crown": 6.5
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium",
+   "asset": "prop-assets: palm-1013-avenue-palm-*"
+  },
+  {
+   "id": "pr-19",
+   "type": "palm",
+   "pos": [
+    110,
+    -72.5
+   ],
+   "size": {
+    "h": 15,
+    "crown": 6.8
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-20",
+   "type": "palm",
+   "pos": [
+    118.5,
+    -72.6
+   ],
+   "size": {
+    "h": 13,
+    "crown": 6
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-21",
+   "type": "palm",
+   "pos": [
+    127,
+    -72.8
+   ],
+   "size": {
+    "h": 16,
+    "crown": 7
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-22",
+   "type": "palm",
+   "pos": [
+    136,
+    -72.6
+   ],
+   "size": {
+    "h": 15,
+    "crown": 6.6
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-23",
+   "type": "palm",
+   "pos": [
+    145,
+    -72.7
+   ],
+   "size": {
+    "h": 14,
+    "crown": 6.4
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-24",
+   "type": "palm",
+   "pos": [
+    106,
+    -82.4
+   ],
+   "size": {
+    "h": 15,
+    "crown": 6.6
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-25",
+   "type": "palm",
+   "pos": [
+    114.5,
+    -82.3
+   ],
+   "size": {
+    "h": 14,
+    "crown": 6.2
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-26",
+   "type": "palm",
+   "pos": [
+    123,
+    -82.5
+   ],
+   "size": {
+    "h": 16,
+    "crown": 7.2
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-27",
+   "type": "palm",
+   "pos": [
+    131.5,
+    -82.3
+   ],
+   "size": {
+    "h": 15,
+    "crown": 6.8
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-28",
+   "type": "palm",
+   "pos": [
+    140,
+    -82.4
+   ],
+   "size": {
+    "h": 13,
+    "crown": 6
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-29",
+   "type": "palm",
+   "pos": [
+    148,
+    -82.2
+   ],
+   "size": {
+    "h": 12,
+    "crown": 5.6
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "low"
+  },
+  {
+   "id": "pr-30",
+   "type": "palm",
+   "pos": [
+    96,
+    -68
+   ],
+   "size": {
+    "h": 15,
+    "crown": 6.5
+   },
+   "color": "#ccccce / #3f4a3d",
+   "conf": "medium",
+   "note": "南北向椰道第一株(0441_f2)"
+  },
+  {
+   "id": "pr-31",
+   "type": "palm-planter",
+   "pos": [
+    101,
+    -72.7
+   ],
+   "size": {
+    "d": 1.1,
+    "h": 0.12
+   },
+   "color": "#8a6146",
+   "conf": "medium",
+   "note": "圆形红砖边树池/花池(共13处，随棕榈)"
+  },
+  {
+   "id": "pr-32",
+   "type": "hedge-ball",
+   "pos": [
+    105.5,
+    -72.8
+   ],
+   "size": {
+    "d": 1,
+    "h": 0.8
+   },
+   "color": "#6b7d5a",
+   "conf": "medium",
+   "note": "树池间绿篱球(共18处，间距约 4~5m)"
+  },
+  {
+   "id": "pr-33",
+   "type": "cycad",
+   "pos": [
+    103.5,
+    -69.7
+   ],
+   "size": {
+    "h": 1.4,
+    "crown": 1.6
+   },
+   "color": "#4e5c3a",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-34",
+   "type": "cycad",
+   "pos": [
+    104,
+    -74.2
+   ],
+   "size": {
+    "h": 1.2,
+    "crown": 1.4
+   },
+   "color": "#4e5c3a",
+   "conf": "low"
+  },
+  {
+   "id": "pr-35",
+   "type": "inscription-wall",
+   "pos": [
+    90.5,
+    -77.5
+   ],
+   "rot": 90,
+   "size": {
+    "len": 11.5,
+    "d": 0.5,
+    "h": 2.88
+   },
+   "color": "#d3d4d0 / #b08a3e",
+   "conf": "medium",
+   "note": "题字墙中心对齐门洞中线(-77.5)，墙面朝东"
+  },
+  {
+   "id": "pr-36",
+   "type": "bulletin-gallery",
+   "pos": [
+    102.0,
+    -48.0
+   ],
+   "rot": 90,
+   "size": {
+    "len": 16.0,
+    "d": 5.0,
+    "h": 3.4
+   },
+   "color": "#cdc9c2 / #936568 / #2a2a2c",
+   "conf": "low",
+   "note": "红瓦报栏楼：footprint x99.5~104.5 / z-56~-40，面西；见 surroundings.bulletinBoard（v3.1 重定，四机位自洽）",
+   "source": "[3][5]+DJI_0441_f2 左侧"
+  },
+  {
+   "id": "pr-37",
+   "type": "overhead-wire",
+   "pos": [
+    159,
+    -75
+   ],
+   "size": {
+    "span": 24,
+    "h": 6.5
+   },
+   "color": "#20201f",
+   "conf": "medium"
+  },
+  {
+   "id": "pr-38",
+   "type": "bike-rack",
+   "pos": [
+    98,
+    -66.5
+   ],
+   "size": {
+    "len": 4,
+    "h": 1
+   },
+   "color": "#9aa0a4",
+   "conf": "low"
+  },
+  {
+   "id": "pr-04b",
+   "type": "guard-booth",
+   "pos": [
+    147,
+    -89.2
+   ],
+   "rot": 0,
+   "size": {
+    "w": 2.6,
+    "d": 3,
+    "h": 2.9
+   },
+   "color": "#dfe3e6 / #2f6fb5",
+   "conf": "medium",
+   "source": "[9] 画面最左（方位 326.5°、距 20.3m）",
+   "note": "北侧通道岗亭，骑在校界上"
+  },
+  {
+   "id": "pr-08b",
+   "type": "pedestrian-gate",
+   "pos": [
+    157.6,
+    -84
+   ],
+   "rot": 90,
+   "size": {
+    "w": 3,
+    "h": 1.9
+   },
+   "color": "#b9bdc0",
+   "conf": "medium",
+   "source": "[9] 正中金属门 + 蓝「行人、电动车入口」牌",
+   "note": "门外前庭北侧行人入口"
+  },
+  {
+   "id": "pr-39",
+   "type": "gatehouse",
+   "pos": [
+    164,
+    -85.75
+   ],
+   "rot": 180,
+   "size": {
+    "w": 9,
+    "d": 4.5,
+    "h": 7
+   },
+   "color": "#d5d9da / #3a3a3c",
+   "conf": "medium",
+   "source": "[9] 右侧大理石墙（南立面 z=-83.5）",
+   "note": "门外前庭北侧独立值班室：5 铜牌 + 墨绿框窗 + 单扇门雨棚；支撑 [9] 构图"
+  }
+ ],
+ "v3scope": "只做四项坐标(岗亭/门外A字牌与展板/[9]值班室/[8]机位)+一致性；门楼 parts/opening/arch/tower 尺寸与 anchor 一概不动。",
+ "v3Changes": [
+  "1 岗亭：guard-booth-1 (142.2,-72.4)（x<144.5 出墩、z 出车道）+ 新增 guard-booth-2 (147.0,-89.2)",
+  "2 门外牌：A 字牌 2 → x>154 南侧 (156.3,-72.2)/(157.0,-72.6)；三连板 → 北侧 (156.6,-86.4) 起",
+  "3 值班室：新增 gatehouse-9 (164.0,-85.75) 9.0×4.5×7.0，5 铜牌 + 墨绿窗；plq-inner-1..3 迁到其南立面",
+  "4 [8] 机位 → (143.2,-78.6,yaw337,h1.6,pitch3,fov55,qa0.9)",
+  "5 一致性：coordinateSystem.local=(154.0,-77.5)、gate.position.x=154.0、清 gate.legacyPosition、cameras.json 同步、[7] yaw 118.1→103.8、[4] 依据改写(独立支持 -77.5)、[5] 不改 yaw 只降权重"
+ ]
+}

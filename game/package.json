@@ -1,0 +1,14 @@
+{
+  "name": "hepu-after-rain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test quality.test.js player.test.js planters.test.js facade.test.js water.test.js canopy.test.js environment.test.js soil.test.js winter.test.js roof-snow.test.js campus-drifts.test.js campus-glass.test.js campus-icicles.test.js campus-lightfield.test.js campus-materials.test.js"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.10.1"
+  }
+}

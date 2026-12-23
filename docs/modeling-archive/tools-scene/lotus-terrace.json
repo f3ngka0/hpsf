@@ -1,0 +1,13 @@
+{
+  "grove-dongpo-lake": [
+    "lake-south-exit", "lake-south-line",
+    "dp-north-sidewalk", "dp-north-sidewalk-curb", "dp-north-stone-benches", "dp-north-sign-frame",
+    "lotus-south-rev", "lotus-south-parapet", "lotus-south-cap", "lotus-south-piers",
+    "shore-rail-base", "shore-rail-top", "shore-balusters", "shore-mosaic-piers",
+    "shore-pier-caps", "shore-pier-shrubs", "shore-warn-signs", "shore-lamps-iron", "shore-lamps-glass"
+  ],
+  "central-academic": [
+    "junction-sign-disc", "play-tree-rings", "play-tree-soil", "cen-broadleaf-bark",
+    "cen-broadleaf-leaf-l", "cen-broadleaf-leaf-m", "cen-broadleaf-leaf-d"
+  ]
+}

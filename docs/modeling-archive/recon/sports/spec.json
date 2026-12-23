@@ -1,0 +1,1106 @@
+{
+ "schema": "dsh-recon-spec/1.0-sports",
+ "version": "sports-v1-2026-12-13",
+ "region": {
+  "id": "Z2-sports",
+  "name": "运动场/体育馆/露天舞台（含周边）",
+  "bounds": {
+   "x": [
+    -96,
+    100
+   ],
+   "z": [
+    -132,
+    44
+   ]
+  },
+  "anchor": {
+   "x": 154.0,
+   "z": -77.5,
+   "y": 0,
+   "note": "沿用门区 v3 锚（门洞中线/东立面），本区所有坐标均为世界坐标"
+  },
+  "coordinateSystem": {
+   "world": "x 东 / z 南 / y 上，单位米；yaw 0=北、顺时针，前向=(sin yaw,-cos yaw)；pitch 上为正",
+   "photo": "three.js 透视，fov 为垂直视场角；手机 2400×1600 取 fov≈45°、aspect 1.5；航拍取 fov≈46°、h=null"
+  },
+  "completeness": "v1-survey",
+  "confidence": 0.62,
+  "basis": "recon/coverage.json(Z2 64 条/63 唯一,11 组重复)+tools/unmarked_triage.json(22 条 ORB 匹配)+标注整理实拍(体育馆/操场/舞台/航拍/尺寸参考)+旧 CAD 仅作轮廓初始值"
+ },
+ "track": {
+  "position": {
+   "x": -1.0,
+   "y": 0,
+   "z": -83.982
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "outerLength": 177.0,
+   "outerWidth": 87.0,
+   "innerLength": 159.0,
+   "innerWidth": 69.0,
+   "straight": 90.0,
+   "lanes": 6,
+   "laneWidth": 1.5,
+   "band": 9.0,
+   "radiusOuter": 43.5,
+   "radiusInner": 34.5
+  },
+  "bounds": {
+   "x": [
+    -89.5,
+    87.5
+   ],
+   "z": [
+    -127.482,
+    -40.482
+   ]
+  },
+  "parts": [
+   {
+    "id": "track-surface",
+    "name": "跑道塑胶面",
+    "type": "ring",
+    "material": "rubber",
+    "color": "#a33a30",
+    "laneLines": {
+     "count": 6,
+     "width": 0.05,
+     "color": "#efefef"
+    },
+    "confidence": 0.65
+   },
+   {
+    "id": "track-infield",
+    "name": "内场草坪",
+    "type": "stadium",
+    "dimensions": {
+     "length": 159.0,
+     "width": 69.0
+    },
+    "material": "turf",
+    "color": "#5b8a4e",
+    "confidence": 0.7
+   },
+   {
+    "id": "football-pitch",
+    "name": "足球场",
+    "type": "rect",
+    "dimensions": {
+     "length": 90.0,
+     "width": 45.0
+    },
+    "center": {
+     "x": -1.0,
+     "z": -83.982
+    },
+    "material": "turf",
+    "lineColor": "#f2f2f2",
+    "confidence": 0.45
+   },
+   {
+    "id": "longjump-pit",
+    "name": "跳远沙坑",
+    "type": "rect",
+    "position": {
+     "x": 68.0,
+     "z": -82.0
+    },
+    "dimensions": {
+     "length": 6.0,
+     "width": 3.0
+    },
+    "material": "sand",
+    "color": "#d8c08a",
+    "confidence": 0.3
+   },
+   {
+    "id": "infield-red-band",
+    "name": "内场横向红带(待定)",
+    "type": "strip",
+    "dimensions": {
+     "width": 3.0
+    },
+    "note": "照片可见 1~2 条横贯内场的红色条带，疑为助跑道/通道，位置未定",
+    "confidence": 0.25
+   }
+  ],
+  "conflicts": [
+   "C-TRK-1",
+   "C-TRK-2",
+   "C-TRK-3"
+  ],
+  "confidence": 0.6,
+  "basis": "旧 CAD 外缘 177×87/中心(3.505,-83.982)/直道90/6道1.5m；西直道实拍(CSV -87.79,-84)人站外道红面、脚前白线、2~3m 外即草地，支持外缘≈-89.5；题字墙西面 x=90.25 与跑道东缘净距 2.75m。综合取中心 x=-1.0（西移4.5m）。"
+ },
+ "wall": {
+  "id": "inscription-wall",
+  "name": "题字墙（运动场东界）",
+  "position": {
+   "x": 90.5,
+   "y": 0,
+   "z": -78.25
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "width": 0.5,
+   "height": 2.6,
+   "length": 11.5
+  },
+  "faces": {
+   "west": {
+    "text": "发展体育运动 增强人民体质",
+    "style": "红字/米黄底/深红褐边框/毛泽东落款",
+    "confidence": 0.85,
+    "basis": "实拍 89.26,-83.6 yaw0 墙西南角通长照，参照字形照 94.9,-81.4 与 92.7,-77.3"
+   },
+   "east": {
+    "text": "珠乡园丁的摇篮",
+    "style": "金字+深色匾",
+    "confidence": 0.95,
+    "basis": "门区 v3 DJI_0455_f2 已证"
+   }
+  },
+  "parts": [
+   {
+    "id": "wall-base-rail",
+    "name": "下部深红装饰板+镀锌管栏杆",
+    "height": 0.75,
+    "confidence": 0.6
+   },
+   {
+    "id": "wall-cap",
+    "name": "压顶",
+    "note": "浅色石材/混凝土压顶，出挑约0.05m",
+    "confidence": 0.5
+   }
+  ],
+  "confidence": 0.9,
+  "basis": "门区 C1（长11.5/厚0.5/高2.6/位置90.5,-78）+ 西面实拍通长核对；西面底色/落款与东面不同"
+ },
+ "gym": {
+  "id": "gym",
+  "name": "体育馆",
+  "position": {
+   "x": 4.75,
+   "y": 0,
+   "z": -13.475
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "length": 43.37,
+   "width": 21.43,
+   "eaveHeight": 8.0,
+   "ridgeHeight": 12.5,
+   "roofPitchDeg": 12.2
+  },
+  "footprint": {
+   "x": [
+    -16.933,
+    26.433
+   ],
+   "z": [
+    -24.981,
+    -3.547
+   ]
+  },
+  "parts": [
+   {
+    "id": "gym-roof",
+    "name": "双坡金属屋面",
+    "type": "gabled",
+    "material": "metal",
+    "color": "#3a3d40",
+    "notes": "压型钢板/直立锁边，板缝0.6m，大面积锈斑(橙褐)，檐口出挑0.5m",
+    "confidence": 0.75
+   },
+   {
+    "id": "gym-walls",
+    "name": "白灰抹灰墙+高侧窗带",
+    "material": "plaster",
+    "color": "#e7e4da",
+    "windowBand": {
+     "sill": 6.8,
+     "height": 1.8,
+     "north": true,
+     "south": true
+    },
+    "confidence": 0.65
+   },
+   {
+    "id": "gym-south-door",
+    "name": "南大门（金属折叠门）",
+    "face": "south",
+    "position": {
+     "x": 5.0,
+     "z": -3.547
+    },
+    "dimensions": {
+     "width": 6.5,
+     "height": 4.2,
+     "glazedTop": 0.4
+    },
+    "material": "metal",
+    "color": "#9a9c99",
+    "confidence": 0.85,
+    "basis": "实拍 4.96,-5.27 yaw181.5（门内向南），门宽/门高与馆体比例"
+   },
+   {
+    "id": "gym-east-annex",
+    "name": "东端白色2层平顶附体",
+    "position": {
+     "x": 30.5,
+     "z": -14.5
+    },
+    "dimensions": {
+     "length": 8.0,
+     "width": 17.0,
+     "height": 7.0
+    },
+    "material": "plaster",
+    "color": "#f0eee6",
+    "confidence": 0.5,
+    "basis": "航拍 DJI_0444_f1 相对比例 + 馆东立面实拍"
+   },
+   {
+    "id": "gym-east-gable",
+    "name": "东立面高侧窗/百叶带",
+    "count": 7,
+    "confidence": 0.55
+   },
+   {
+    "id": "gym-west-gable",
+    "name": "西立面混凝土高墙+玻璃砖/格栅窗带",
+    "confidence": 0.45
+   },
+   {
+    "id": "gym-north-door",
+    "name": "北侧通舞台东小房的门洞",
+    "note": "馆内/背面对应门，通舞台东侧附楼",
+    "confidence": 0.45
+   }
+  ],
+  "interior": {
+   "structure": "钢桁架(跨度≈20m,间距≈3m)+檩条+拉杆",
+   "floor": {
+    "main": "绿色塑胶篮球场+白线+红边条",
+    "entry": "红色地坪",
+    "colorGreen": "#2f6b4f",
+    "colorRed": "#a33a30"
+   },
+   "equipment": [
+    "蓝色移动篮球架1~2副(蓝板蓝圈)",
+    "乒乓球台2张(蓝面白线)",
+    "木椅/条桌沿墙",
+    "蓝色横幅"
+   ],
+   "confidence": 0.65
+  },
+  "confidence": 0.78,
+  "basis": "旧 CAD footprint 43.37×21.43/中心(4.75,-13.475)/angle0；航拍 0444 屋顶长轴东西向+锈迹；南门/东立面/西立面/内部实拍；檐高/脊高由门高4.2m+上部窗带+比例估，±1.0m"
+ },
+ "stage": {
+  "id": "stage",
+  "name": "露天舞台",
+  "position": {
+   "x": 5.0,
+   "y": 0,
+   "z": -33.48
+  },
+  "orientation": {
+   "yaw": 180,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "totalWidth": 19.51,
+   "depth": 9.0,
+   "boxWidth": 15.5,
+   "boxHeight": 8.0,
+   "portalWidth": 12.4,
+   "portalHeight": 4.5,
+   "platformHeight": 0.7
+  },
+  "footprint": {
+   "x": [
+    -4.756,
+    14.756
+   ],
+   "z": [
+    -37.979,
+    -28.98
+   ]
+  },
+  "parts": [
+   {
+    "id": "stage-proscenium",
+    "name": "台口箱体",
+    "material": "concrete-plaster",
+    "color": "#d9d2c2",
+    "notes": "严重风化/雨痕，上沿6个壁灯/射灯+斜拉杆，洞口无门扇，内见白色横梁/桁架",
+    "confidence": 0.6
+   },
+   {
+    "id": "stage-platform",
+    "name": "台面",
+    "height": 0.7,
+    "material": "concrete",
+    "confidence": 0.55
+   },
+   {
+    "id": "stage-steps",
+    "name": "台口两侧红花岗岩台阶+不锈钢栏杆",
+    "count": 2,
+    "steps": 4,
+    "stepRise": 0.175,
+    "stepTread": 0.35,
+    "width": 2.0,
+    "confidence": 0.5
+   },
+   {
+    "id": "stage-backstage",
+    "name": "台内大厅(净高≈6m)",
+    "confidence": 0.45
+   },
+   {
+    "id": "stage-west-house",
+    "name": "西侧1层小房(红瓦坡顶)",
+    "position": {
+     "x": -9.5,
+     "z": -34.0
+    },
+    "dimensions": {
+     "length": 9.0,
+     "width": 8.0,
+     "eaveHeight": 3.2,
+     "ridgeHeight": 4.2
+    },
+    "material": "brick-plaster",
+    "roof": "red clay tile",
+    "color": "#c8bfae",
+    "confidence": 0.5,
+    "basis": "实拍室内( -8.5,-33.9 yaw0:白墙/地砖/绿门/吊扇/木桌椅)+note#14+升旗台照红瓦小房"
+   },
+   {
+    "id": "stage-east-annex",
+    "name": "东侧3层附楼(混凝土+绿框窗+百叶)",
+    "position": {
+     "x": 20.4,
+     "z": -31.5
+    },
+    "dimensions": {
+     "length": 11.2,
+     "width": 13.0,
+     "height": 10.5
+    },
+    "material": "concrete",
+    "color": "#cfcabf",
+    "stair": {
+     "position": {
+      "x": 14.76,
+      "z": -31.5
+     },
+     "width": 3.2,
+     "steps": 5,
+     "material": "red granite"
+    },
+    "confidence": 0.6,
+    "basis": "实拍 19.7,-42.9 yaw178.1(3层楼+1层白房+坡道)+航拍;面宽/进深受CSV误差影响±2m"
+   }
+  ],
+  "confidence": 0.58,
+  "basis": "旧 CAD footprint 19.51×9.0/中心(5,-34.055)/angle180(台口朝北)；正面照像素比(箱体780×425,洞口625×225, f≈1940)取箱体15.5×8.0、洞口12.4×4.5、台面0.7；两侧小房为规划图缺失项"
+ },
+ "flagPlatform": {
+  "id": "flag-platform",
+  "name": "升旗台",
+  "position": {
+   "x": -15.0,
+   "y": 0,
+   "z": -40.5
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "base": 1.8,
+   "top": 1.2,
+   "height": 0.55,
+   "tiers": 4,
+   "poleHeight": 12.0
+  },
+  "material": "red granite",
+  "color": "#8e3b32",
+  "surroundings": "红胶面、米黄砖小广场、金属护栏；紧邻大红杉/松(高15~18m)与西侧红瓦小房",
+  "confidence": 0.45,
+  "basis": "实拍 17( -27.9,-36.2 yaw89.2:4级红台座+白旗杆+松+红瓦小房)+实拍 18；坐标由note+相对位置估±3m，规划图无此台"
+ },
+ "courts": {
+  "id": "outdoor-courts",
+  "name": "馆东室外篮球场（蓝钢管围栏）",
+  "position": {
+   "x": 42.0,
+   "y": 0,
+   "z": -17.0
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "courts": 2,
+   "length": 26.0,
+   "width": 14.0,
+   "area": {
+    "x": [
+     29.0,
+     55.0
+    ],
+    "z": [
+     -31.5,
+     -2.5
+    ]
+   }
+  },
+  "parts": [
+   {
+    "id": "court-surface",
+    "name": "绿色塑胶+白线+蓝篮板篮筐",
+    "material": "acrylic",
+    "color": "#2f6b4f",
+    "confidence": 0.5
+   },
+   {
+    "id": "court-fence",
+    "name": "蓝色钢管围栏(立管φ48/3道横杆/焊接网/高1.5m/带门)",
+    "material": "steel",
+    "color": "#3f5fa8",
+    "confidence": 0.6
+   }
+  ],
+  "confidence": 0.45,
+  "basis": "实拍 19(56.3,−5.5 yaw261.4:绿场+蓝围栏+蓝筐+馆东白墙)+航拍;范围受CSV误差影响±3m"
+ },
+ "fitnessGround": {
+  "id": "fitness-ground",
+  "name": "跑道西侧健身器材区",
+  "position": {
+   "x": -82.3,
+   "y": 0,
+   "z": -55.8
+  },
+  "orientation": {
+   "yaw": 0,
+   "pitch": 0,
+   "roll": 0
+  },
+  "dimensions": {
+   "length": 20.6,
+   "width": 19.0,
+   "area": {
+    "x": [
+     -92.6,
+     -72.0
+    ],
+    "z": [
+     -65.0,
+     -46.0
+    ]
+   }
+  },
+  "surface": "黄土/沙地+树荫(榕/樟/苦楝)",
+  "equipment": [
+   "金属器械架2~3组(高低杠/双杠/扭腰器)",
+   "石凳1.5×0.4×0.45",
+   "小沙坑(宽约2m)",
+   "低矮金属围栏段"
+  ],
+  "confidence": 0.55,
+  "basis": "旧数据范围 x[-92.6,-72] z[-65,-46] + 实拍(跑步西侧树荫沙地/器械/石凳/沙坑); 尺寸参考照橙色标注仅参考"
+ },
+ "surroundings": [
+  {
+   "id": "gravel-road",
+   "name": "馆南石子路",
+   "position": {
+    "x": 10.0,
+    "z": -2.0
+   },
+   "orientation": 90,
+   "dimensions": {
+    "length": 60.0,
+    "width": 4.0
+   },
+   "material": "gravel",
+   "confidence": 0.5,
+   "basis": "实拍 25.3,-1.3 yaw265.2/18.9,1.3 + note#16/#17"
+  },
+  {
+   "id": "north-tree-belt",
+   "name": "跑道北界树带",
+   "position": {
+    "x": 0.0,
+    "z": -130.0
+   },
+   "orientation": 90,
+   "dimensions": {
+    "length": 180.0,
+    "width": 8.0
+   },
+   "material": "trees/hedge",
+   "confidence": 0.55,
+   "basis": "实拍 21(-67.5,-86.2 yaw0)北望树带+航拍北界"
+  },
+  {
+   "id": "west-tree-belt",
+   "name": "跑道西界树带/绿篱",
+   "position": {
+    "x": -94.0,
+    "z": -84.0
+   },
+   "orientation": 0,
+   "dimensions": {
+    "length": 60.0,
+    "width": 6.0
+   },
+   "confidence": 0.45
+  },
+  {
+   "id": "east-plaza",
+   "name": "题字墙东侧门内广场",
+   "position": {
+    "x": 100.0,
+    "z": -78.0
+   },
+   "dimensions": {
+    "length": 26.0,
+    "width": 20.0
+   },
+   "confidence": 0.3,
+   "basis": "属门区 v3，仅作交界"
+  },
+  {
+   "id": "north-dorms",
+   "name": "北侧背景楼(教工宿舍/艺术楼/实训楼)",
+   "note": "教工宿舍(18.7,-127.7)、艺术楼(63.4,-144.8)、实训楼(116.2,-103.9)，非本区建模，只作背景体量",
+   "confidence": 0.4
+  }
+ ],
+ "environment": {
+  "ground": {
+   "trackApron": "#a33a30",
+   "infield": "#5b8a4e",
+   "plazaBrick": "#c9b58f",
+   "sand": "#d8c08a",
+   "gravel": "#b9b3a4"
+  },
+  "sky": "多云/灰白；有直射日光的正午照（影子短、偏北）",
+  "fog": {
+   "color": "#cfd6d2",
+   "density": 0.0
+  },
+  "lighting": {
+   "sunAzimuthDeg": 135,
+   "sunElevationDeg": 55,
+   "note": "由门洞/廊柱/树影方向粗估，非精确"
+  },
+  "green": [
+   "南洋杉/大松(旗台旁,高15~18m)",
+   "棕榈(馆东/馆南)",
+   "榕树/樟树(西健身区/北树带)",
+   "白三叶草(内场)"
+  ],
+  "confidence": 0.35
+ },
+ "propList": [
+  {
+   "id": "goal-west",
+   "name": "足球门(白钢管)",
+   "position": {
+    "x": -46.0,
+    "z": -83.98
+   },
+   "dimensions": {
+    "width": 7.32,
+    "height": 2.44
+   },
+   "confidence": 0.4
+  },
+  {
+   "id": "goal-east",
+   "name": "足球门(白钢管)",
+   "position": {
+    "x": 44.0,
+    "z": -83.98
+   },
+   "dimensions": {
+    "width": 7.32,
+    "height": 2.44
+   },
+   "confidence": 0.35
+  },
+  {
+   "id": "lane-lines",
+   "name": "分道线(白,0.05m)",
+   "count": 12,
+   "confidence": 0.7
+  },
+  {
+   "id": "start-line",
+   "name": "起终点线/标志线",
+   "confidence": 0.35
+  },
+  {
+   "id": "longjump-pit",
+   "name": "跳远沙坑+缘石",
+   "position": {
+    "x": 68.0,
+    "z": -82.0
+   },
+   "dimensions": {
+    "length": 6.0,
+    "width": 3.0
+   },
+   "confidence": 0.3
+  },
+  {
+   "id": "flagpole",
+   "name": "白色旗杆",
+   "position": {
+    "x": -15.0,
+    "z": -40.5
+   },
+   "height": 12.0,
+   "color": "#f0f0ee",
+   "confidence": 0.5
+  },
+  {
+   "id": "stage-lights",
+   "name": "台口壁灯/射灯",
+   "count": 6,
+   "confidence": 0.45
+  },
+  {
+   "id": "stage-step-rails",
+   "name": "台阶不锈钢栏杆",
+   "count": 2,
+   "confidence": 0.45
+  },
+  {
+   "id": "gym-hoop-outdoor",
+   "name": "室外篮球架(蓝板蓝圈)",
+   "count": 2,
+   "position": {
+    "x": 42.0,
+    "z": -17.0
+   },
+   "confidence": 0.4
+  },
+  {
+   "id": "gym-hoop-indoor",
+   "name": "室内移动篮球架(蓝板蓝圈)",
+   "count": 2,
+   "confidence": 0.55
+  },
+  {
+   "id": "pingpong",
+   "name": "乒乓球台(蓝面白线)",
+   "count": 2,
+   "position": {
+    "x": 10.0,
+    "z": -14.0
+   },
+   "confidence": 0.5
+  },
+  {
+   "id": "gym-chairs",
+   "name": "木椅/条桌/蓝横幅",
+   "confidence": 0.45
+  },
+  {
+   "id": "gym-blackboard",
+   "name": "馆侧黑板报",
+   "position": {
+    "x": -25.0,
+    "z": -43.0
+   },
+   "confidence": 0.4
+  },
+  {
+   "id": "courts-fence",
+   "name": "蓝围栏+门",
+   "confidence": 0.55
+  },
+  {
+   "id": "fitness-rigs",
+   "name": "健身器械架(2~3组)",
+   "count": 3,
+   "confidence": 0.45
+  },
+  {
+   "id": "stone-bench",
+   "name": "石凳",
+   "dimensions": {
+    "length": 1.5,
+    "width": 0.4,
+    "height": 0.45
+   },
+   "confidence": 0.45
+  },
+  {
+   "id": "sandpit-small",
+   "name": "健身区小沙坑(宽2m)",
+   "confidence": 0.35
+  },
+  {
+   "id": "wall-lamps",
+   "name": "题字墙5球头庭院灯",
+   "count": 3,
+   "confidence": 0.6
+  },
+  {
+   "id": "white-lamp",
+   "name": "馆北白色单臂路灯",
+   "count": 1,
+   "position": {
+    "x": 34.0,
+    "z": -27.0
+   },
+   "confidence": 0.3
+  }
+ ],
+ "cameras": {
+  "allFile": "recon/sports/cameras.json",
+  "count": 86,
+  "coverage": 64,
+  "unmarked": 22,
+  "keyCameras": [
+   {
+    "id": "cam-track-west",
+    "file": "操场/*TWpBVE50cGpKek5yQlEh",
+    "x": -87.79,
+    "z": -84.0,
+    "yaw": 90.0,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.35,
+    "basis": "人站外道；站位本身支持跑道西缘≈-89.5"
+   },
+   {
+    "id": "cam-wall-west",
+    "file": "操场/*TWpBS1B1WmpmRFd2SVEh",
+    "x": 89.26,
+    "z": -83.6,
+    "yaw": 0.0,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.4
+   },
+   {
+    "id": "cam-wall-scale",
+    "file": "操场/*TWpEWkw4aGp3NlBFTkEh",
+    "x": 66.99,
+    "z": -80.1,
+    "yaw": 90.0,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.3,
+    "basis": "贴片角仅按像素算，前后景比例不可靠"
+   },
+   {
+    "id": "cam-a55",
+    "file": "航拍/DJI_0455_f2",
+    "x": 39.96,
+    "z": -85.65,
+    "yaw": 93.8,
+    "fov": 46,
+    "h": null,
+    "confidence": 0.45
+   },
+   {
+    "id": "cam-0444",
+    "file": "航拍/DJI_0444_f1",
+    "x": 47.78,
+    "z": -62.53,
+    "yaw": 240.1,
+    "fov": 46,
+    "h": null,
+    "confidence": 0.3
+   },
+   {
+    "id": "cam-gym-east",
+    "file": "体育馆/*TWpEZ0w4aGpwalZ3TXch",
+    "x": 43.05,
+    "z": -24.78,
+    "yaw": 273.4,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.35
+   },
+   {
+    "id": "cam-gym-door",
+    "file": "体育馆/*TWpCdE8uWmpTOG5FT0Eh",
+    "x": 4.96,
+    "z": -5.27,
+    "yaw": 181.5,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.45,
+    "basis": "室内向南拍门，距离近、比例可信"
+   },
+   {
+    "id": "cam-stage-front",
+    "file": "舞台/*TWpEU0w4aGpNTTJnNlEh",
+    "x": 6.66,
+    "z": -49.43,
+    "yaw": 183.5,
+    "fov": 45,
+    "aspect": 1.33,
+    "confidence": 0.45,
+    "basis": "舞台占宽87%，反推距≈19m，与CSV近"
+   },
+   {
+    "id": "cam-stage-front2",
+    "file": "舞台/*TWpDWkw4aGpSQURTTGch",
+    "x": 6.88,
+    "z": -55.68,
+    "yaw": 182.6,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.2,
+    "basis": "同距比例反推54m，与CSV 17.7m矛盾"
+   },
+   {
+    "id": "cam-flag",
+    "file": "体育馆/*TWpEa0w4aGp2RmFmTWch",
+    "x": -27.9,
+    "z": -36.2,
+    "yaw": 89.2,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.35
+   },
+   {
+    "id": "cam-stage-west-house",
+    "file": "体育馆/*TWpCME8uWmp0Tk9kTmch",
+    "x": -8.5,
+    "z": -33.9,
+    "yaw": 0.0,
+    "fov": 45,
+    "aspect": 1.5,
+    "confidence": 0.5,
+    "basis": "室内近景，机位在室内可信"
+   }
+  ],
+  "reliability": "手机 CSV 机位 x/z/yaw 为粗插值（11 组同图重复全部登记了不同机位；同舞台两照反推距差 3~4 倍）；只能作象限/可见性判断，不可交会。量测用已知物比例（题字墙11.5m/门洞7m/球场28×15/球台2.74m）。",
+  "duplicates": "64 条 Z2 → 63 唯一；11 组重复（12899770/408aa0ad/4ac5f4b0/ef13ce37/8777b5bc/f791cdfd/c3858ff4/55e6c7a4/dc1254f5/e06459d0/49128857）"
+ },
+ "conflicts": [
+  {
+   "id": "C-TRK-1",
+   "severity": "high",
+   "text": "CAD 跑道东外缘 92.005 与题字墙西面 90.25 相差 1.75m（墙会压在跑道上）；西直道站位照支持西外缘≈-89.5。",
+   "resolution": "取中心 x=-1.0（西移4.5m），东外缘87.5，与墙净距2.75m；scene 应参数化 track 位置。",
+   "confidence": 0.6
+  },
+  {
+   "id": "C-TRK-2",
+   "severity": "medium",
+   "text": "西直道照显示内场为绿茵+1~2条横向红带；而东侧近墙照显示红地面连续23.6m（若机位真在x=67则内场东段红）。",
+   "resolution": "判断为CSV机位误差（真实机位≈x=80，红色即东直道）；待正射/补拍。",
+   "confidence": 0.4
+  },
+  {
+   "id": "C-TRK-3",
+   "severity": "low",
+   "text": "沙坑(68,-82)仅由一张前景照左下角推断。",
+   "resolution": "置信0.3，暂作可删 prop。",
+   "confidence": 0.3
+  },
+  {
+   "id": "C-STG-1",
+   "severity": "high",
+   "text": "舞台总宽 19.51m(CAD) vs 正面照箱体占比支持 12~16m。",
+   "resolution": "箱体取15.5×8.0m，总面宽19.5（含耳房/台阶）；保留参数。",
+   "confidence": 0.55
+  },
+  {
+   "id": "C-STG-2",
+   "severity": "medium",
+   "text": "西小房/东附楼/升旗台坐标由单照+note 估，±2~3m。",
+   "resolution": "标低置信，待补拍。",
+   "confidence": 0.45
+  },
+  {
+   "id": "C-GYM-1",
+   "severity": "medium",
+   "text": "馆东白色2层附体范围仅航拍相对比例。",
+   "resolution": "取 x26.4~34.5, z-23~-6, h7.0，±2m。",
+   "confidence": 0.5
+  },
+  {
+   "id": "C-CAM-1",
+   "severity": "high",
+   "text": "手机机位元数据不可靠（±30m, yaw偏5~12°）。",
+   "resolution": "所有交会结论降置信；量测改已知物比例。",
+   "confidence": 0.9
+  },
+  {
+   "id": "C-PLAN-1",
+   "severity": "medium",
+   "text": "规划图有对称黄色看台/绿地标注，实拍无看台。",
+   "resolution": "不建看台；舞台兼主席台。",
+   "confidence": 0.8
+  },
+  {
+   "id": "C-LAMP-1",
+   "severity": "low",
+   "text": "任务书“灯塔”实拍无高杆灯塔。",
+   "resolution": "只建庭院灯/单臂路灯/旗杆。",
+   "confidence": 0.8
+  }
+ ],
+ "openQuestions": [
+  "跑道东缘/中心的确切值（需正射或题字墙-跑道同框标定）",
+  "舞台总面宽与两侧小房的精确范围（需西小房正立面+东附楼北立面）",
+  "升旗台精确坐标与旗杆高度（需含台尺的照片）",
+  "馆东附体是否跨出 26.43 的准确进深",
+  "内场红带/沙坑的准确位置",
+  "北界树带/围栏的具体界址（是否与宿舍围墙共用）"
+ ],
+ "photoClassification": {
+  "track": 24,
+  "gym": 35,
+  "stage": 5,
+  "aerial": 3,
+  "detail": 8,
+  "unmarked": 22,
+  "notes": "Z2 64 条中按 cat 分类；另 22 条 ORB 未标记匹配；11 组重复（63 唯一）"
+ },
+ "qaPriority": [
+  {
+   "id": "QA-1",
+   "name": "跑道椭圆与题字墙净距",
+   "check": "东外缘87.5与墙90.25净距2.75m；椭圆长轴过(154,-77.5)视线不可相交",
+   "camera": "位于(154,-77.5, y=1.6)朝西/朝西南",
+   "confidence": 0.6
+  },
+  {
+   "id": "QA-2",
+   "name": "舞台台口比例/台面高",
+   "check": "箱体15.5×8.0、洞口12.4×4.5、台面0.7，正面三分线对齐",
+   "camera": "位于(6.7,-49.4)朝南",
+   "confidence": 0.55
+  },
+  {
+   "id": "QA-3",
+   "name": "体育馆体量与屋顶",
+   "check": "footprint43.37×21.43、檐8/脊12.5、南门6.5×4.2",
+   "camera": "位于(47.8,-62.5)朝西南(航拍位) 或(5,-5.3)朝南",
+   "confidence": 0.75
+  },
+  {
+   "id": "QA-4",
+   "name": "两侧小房与升旗台",
+   "check": "西小房9×8红瓦；东附楼11×13×10.5；旗台1.8×1.8×0.55+12m杆",
+   "camera": "位于(-27.9,-36.2)朝东",
+   "confidence": 0.45
+  },
+  {
+   "id": "QA-5",
+   "name": "馆东球场+围栏",
+   "check": "2片26×14、蓝围栏高1.5、门位",
+   "camera": "位于(56.3,-5.5)朝西南",
+   "confidence": 0.45
+  },
+  {
+   "id": "QA-6",
+   "name": "边界树/北界/西健身区",
+   "check": "北树带z≈-130、健身区x[-92.6,-72]、无围网",
+   "camera": "位于(-67.5,-86.2)朝北 / (-70.2,-45)朝西北",
+   "confidence": 0.5
+  }
+ ],
+ "crops": [
+  "recon/sports/crops/01_track_west.jpg",
+  "recon/sports/crops/02_track_east_red.jpg",
+  "recon/sports/crops/03_wall_west.jpg",
+  "recon/sports/crops/04_wall_east.jpg",
+  "recon/sports/crops/04b_wall_east_close.png",
+  "recon/sports/crops/05_gym_roof_aerial.jpg",
+  "recon/sports/crops/06_gym_east_facade.jpg",
+  "recon/sports/crops/07_gym_stage_aerial.png",
+  "recon/sports/crops/08_gym_south_door.jpg",
+  "recon/sports/crops/09_gym_interior.jpg",
+  "recon/sports/crops/10_gym_interior2.jpg",
+  "recon/sports/crops/11_stage_front.jpg",
+  "recon/sports/crops/13_stage_interior.jpg",
+  "recon/sports/crops/14_stage_ceiling.jpg",
+  "recon/sports/crops/15_west_house_int.jpg",
+  "recon/sports/crops/16_stage_east_house.jpg",
+  "recon/sports/crops/17_flag_platform.jpg",
+  "recon/sports/crops/18_flag_stage.jpg",
+  "recon/sports/crops/19_basket_fence.jpg",
+  "recon/sports/crops/20_fitness.jpg",
+  "recon/sports/crops/21_boundary_north.jpg",
+  "recon/sports/crops/22_aerial_overview.jpg"
+ ],
+ "confidence": {
+  "global": 0.62,
+  "track": 0.6,
+  "wall": 0.9,
+  "gym": 0.78,
+  "stage": 0.58,
+  "flagPlatform": 0.45,
+  "courts": 0.45,
+  "fitness": 0.55,
+  "surroundings": 0.5,
+  "cameras": 0.35
+ },
+ "basis": {
+  "measured": [
+   "题字墙11.5m(门区C1)",
+   "门洞7m(门区)",
+   "篮球场28×15(照片同距比例+航拍)",
+   "球台2.74m",
+   "折叠门6.5m"
+  ],
+  "cadOnly": [
+   "跑道177×87/中心/直道90/6道",
+   "体育馆43.37×21.43",
+   "舞台19.51×9.0/angle180",
+   "健身区范围"
+  ],
+  "photoOnly": [
+   "屋脊/檐高",
+   "舞台洞口比例",
+   "两侧小房",
+   "升旗台",
+   "馆东附体",
+   "球场围栏"
+  ],
+  "unverified": [
+   "沙坑",
+   "内场红带",
+   "灯塔",
+   "看台",
+   "夜景灯位"
+  ]
+ }
+}
