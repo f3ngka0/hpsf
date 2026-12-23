@@ -130,16 +130,17 @@ const $=s=>document.querySelector(s)
 const $$=s=>[...document.querySelectorAll(s)]
 
 function buildCampusSvgBase(d,includeLabels){
-  const pts=arr=>arr.map(p=>p.join(',')).join(' ')
-  const tr=d.track
-  const boundary=`<polygon class="map-ground" points="${pts(d.boundary)}"/>`
-  const greens=(d.greenAreas||[]).map(g=>`<polygon class="map-green" points="${pts(g)}"/>`).join('')
-  const waters=(d.waterBodies||[]).map(w=>`<path class="map-water" d="${[w.polygon,...(w.holes||[])].map(ring=>'M'+ring.map(p=>p.join(',')).join('L')+'Z').join('')}" fill-rule="evenodd"/>`).join('')
-  const roads=(d.roads||[]).map(r=>`<polyline class="${r.kind==='street'?'map-street':'map-road'}" points="${pts(r.points)}" fill="none" stroke-width="${r.width}" stroke-linejoin="round" stroke-linecap="round"/>`).join('')
-  const track=tr?`<rect class="map-track" x="${tr.position[0]-tr.length/2}" y="${tr.position[1]-tr.width/2}" width="${tr.length}" height="${tr.width}" rx="${tr.width/2}"/><rect class="map-field" x="${tr.position[0]-tr.length/2+10.5}" y="${tr.position[1]-tr.width/2+10.5}" width="${tr.length-21}" height="${tr.width-21}" rx="${tr.width/2-10.5}"/>`:''
-  const buildings=(d.buildings||[]).flatMap(b=>(b.footprints||[]).map(fp=>`<polygon class="map-building" points="${pts(fp)}"/>`)).join('')
-  const lakeText=includeLabels?'<text class="map-lake-lbl" x="-164" y="18" style="writing-mode:vertical-rl">东坡湖</text>':''
-  return boundary+greens+waters+roads+track+buildings+lakeText
+  const imgs=
+    '<image class="map-img map-img-day" href="./assets/campus-map-day.webp" x="-295" y="-235" width="495" height="470" preserveAspectRatio="none"/>'+
+    '<image class="map-img map-img-dusk" href="./assets/campus-map-dusk.webp" x="-295" y="-235" width="495" height="470" preserveAspectRatio="none"/>'+
+    '<image class="map-img map-img-winter" href="./assets/campus-map-winter.webp" x="-295" y="-235" width="495" height="470" preserveAspectRatio="none"/>'
+  if(!includeLabels)return imgs
+  const labels=
+    '<text class="map-lake-lbl" x="-166" y="16" style="writing-mode:vertical-rl">东坡湖</text>'+
+    '<text class="map-zone-lbl" x="3.5" y="-81" text-anchor="middle">田径场</text>'+
+    '<text class="map-zone-lbl" x="-52" y="-17" text-anchor="middle">篮球场</text>'+
+    '<text class="map-zone-lbl" x="-126" y="-36" text-anchor="middle">小树林</text>'
+  return imgs+labels
 }
 
 export function createLoader(isWinter){
@@ -170,6 +171,7 @@ export function createLoader(isWinter){
                 <stop offset="100%" stop-color="currentColor" stop-opacity="0.46" />
               </linearGradient>
             </defs>
+            <image id="lr-map-img" href="./assets/campus-map-${isWinter?'winter':'day'}.webp" x="-295" y="-235" width="495" height="470" preserveAspectRatio="none" opacity="0" />
             <g class="lr-grid">
               <circle cx="-38" cy="0" r="76" />
               <circle cx="-38" cy="0" r="148" />
@@ -232,8 +234,10 @@ export function createLoader(isWinter){
     arcEl.style.strokeDashoffset=(circum*(1-p)).toFixed(1)
     if(stepFillEl)stepFillEl.style.transform=`scaleX(${Math.max(.02,Math.min(1,state.stepPct)).toFixed(4)})`
     if(state.blueprintReady){
-      $('#lr-terrain').style.opacity=String(Math.min(1,p/.24))
-      $('#lr-roads').style.opacity=String(Math.max(0,Math.min(1,(p-.18)/.28)))
+      const imgEl=$('#lr-map-img')
+      if(imgEl)imgEl.setAttribute('opacity',Math.min(.94,p*.98).toFixed(3))
+      $('#lr-terrain').style.opacity=String(Math.max(0,Math.min(.32,p/.24)*(1-p*.8)))
+      $('#lr-roads').style.opacity=String(Math.max(0,Math.min(.42,(p-.18)/.28)*(1-p*.75)))
       const targetB=Math.round(Math.max(0,Math.min(1,(p-.28)/.34))*state.totalBuildings)
       if(targetB!==state.litBuildings){
         for(let i=state.litBuildings;i<targetB;i++)state.buildingEls[i]?.classList.add('lit')
@@ -447,8 +451,10 @@ export function createLoader(isWinter){
     numEl.textContent='100'
     arcEl.style.strokeDashoffset='0'
     if(state.blueprintReady){
-      $('#lr-terrain').style.opacity='1'
-      $('#lr-roads').style.opacity='1'
+      const imgEl=$('#lr-map-img')
+      if(imgEl)imgEl.setAttribute('opacity','1')
+      $('#lr-terrain').style.opacity='0'
+      $('#lr-roads').style.opacity='0'
       state.buildingEls.forEach(el=>el.classList.add('lit'))
       state.spotItems.forEach(sp=>sp.el?.classList.add('lit'))
       $('#cnt-b').textContent=String(state.totalBuildings)
@@ -687,11 +693,25 @@ export function controls({actor,sky,audio,camera,data,winter,canvas,deviceLabel,
     <div class="overlay" id="map-modal" hidden role="dialog" aria-modal="true" aria-label="校园总览图">
       <div class="overlay-card map-card">
         <header class="overlay-head">
-          <div><span class="overlay-kicker">CAMPUS OVERVIEW</span><h2>校园全景导览图</h2></div>
-          <button class="overlay-close" data-close="map-modal" aria-label="关闭地图">${icon('close')}</button>
+          <div><span class="overlay-kicker">CAMPUS OVERVIEW · 1:1 实景重绘</span><h2>校园全景导览图</h2></div>
+          <div class="map-head-tools">
+            <div class="map-zoom-bar" role="group" aria-label="地图缩放">
+              <button class="map-zoom-btn" id="map-zoom-out" type="button" title="缩小" aria-label="缩小地图">−</button>
+              <button class="map-zoom-btn" id="map-zoom-reset" type="button" title="重置视角" aria-label="重置地图缩放">1:1</button>
+              <button class="map-zoom-btn" id="map-zoom-in" type="button" title="放大" aria-label="放大地图">+</button>
+            </div>
+            <button class="overlay-close" data-close="map-modal" aria-label="关闭地图">${icon('close')}</button>
+          </div>
         </header>
-        <div class="full-map-wrap">
+        <div class="full-map-wrap" id="full-map-wrap">
           <svg id="full-map-svg" viewBox="-295 -235 495 470" role="img" aria-label="点击任意地标前往该处"></svg>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="lg-bld"></i>校舍与亭台</span>
+            <span><i class="lg-sport"></i>田径场与球场</span>
+            <span><i class="lg-water"></i>东坡湖与桥</span>
+            <span><i class="lg-green"></i>林荫与草坪</span>
+          </div>
+          <span class="map-compass" aria-hidden="true">N</span>
         </div>
         <div class="map-spot-chips" id="map-spot-chips"></div>
       </div>
@@ -1053,6 +1073,49 @@ export function controls({actor,sky,audio,camera,data,winter,canvas,deviceLabel,
         selectSpot(el.dataset.spot,true)
       })
     })
+
+    // Interactive zoom & drag pan on the full campus map modal
+    const mapSvg=$('#full-map-svg'),mapWrap=$('#full-map-wrap')
+    if(mapSvg&&mapWrap){
+      const base={x:-295,y:-235,w:495,h:470}
+      let zoom=1,cx=base.x+base.w/2,cy=base.y+base.h/2
+      const applyView=()=>{
+        const vw=base.w/zoom,vh=base.h/zoom
+        const minCx=base.x+vw/2,maxCx=base.x+base.w-vw/2
+        const minCy=base.y+vh/2,maxCy=base.y+base.h-vh/2
+        cx=Math.max(minCx,Math.min(maxCx,cx))
+        cy=Math.max(minCy,Math.min(maxCy,cy))
+        mapSvg.setAttribute('viewBox',`${(cx-vw/2).toFixed(1)} ${(cy-vh/2).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`)
+        mapWrap.classList.toggle('is-zoomed',zoom>1.02)
+      }
+      const setZoom=next=>{zoom=Math.max(1,Math.min(3.2,next));applyView()}
+      $('#map-zoom-in')?.addEventListener('click',()=>setZoom(zoom*1.32))
+      $('#map-zoom-out')?.addEventListener('click',()=>setZoom(zoom/1.32))
+      $('#map-zoom-reset')?.addEventListener('click',()=>{zoom=1;cx=base.x+base.w/2;cy=base.y+base.h/2;applyView()})
+      mapWrap.addEventListener('wheel',e=>{
+        e.preventDefault()
+        setZoom(zoom*(e.deltaY<0?1.18:1/1.18))
+      },{passive:false})
+      let dragId=null,dragX=0,dragY=0
+      mapSvg.addEventListener('pointerdown',e=>{
+        if(zoom<=1.02||e.target.closest('.full-spot'))return
+        dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY
+        try{mapSvg.setPointerCapture(e.pointerId)}catch{}
+      })
+      mapSvg.addEventListener('pointermove',e=>{
+        if(e.pointerId!==dragId)return
+        const rect=mapSvg.getBoundingClientRect()
+        const scaleX=(base.w/zoom)/Math.max(1,rect.width)
+        const scaleY=(base.h/zoom)/Math.max(1,rect.height)
+        cx-=(e.clientX-dragX)*scaleX
+        cy-=(e.clientY-dragY)*scaleY
+        dragX=e.clientX;dragY=e.clientY
+        applyView()
+      })
+      const endDrag=e=>{if(e.pointerId===dragId)dragId=null}
+      mapSvg.addEventListener('pointerup',endDrag)
+      mapSvg.addEventListener('pointercancel',endDrag)
+    }
   }
   renderRadarAndFullMap()
 
