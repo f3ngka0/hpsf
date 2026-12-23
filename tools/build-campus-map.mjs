@@ -88,8 +88,16 @@ function classifyPlant(n) {
   return F.NONE
 }
 
-function classifyBridge(n) {
-  return /bridge-|lake-sidewalk|lake-concrete/.test(n)
+function classifyBridge(n, nodeName = '') {
+  if (/bridge-|lake-sidewalk|lake-concrete/.test(n)) return true
+  if (/bridge/.test(nodeName) && /concrete|brick|stone|sidewalk|paver|tile/.test(n)) return true
+  return false
+}
+
+// Dry lakeside decks / courtyards that physically sit above lake level (y ≈ -0.55m)
+function isLakesideLandDeck(n, nodeName = '') {
+  return /^(?:wc-concrete|wc-brick-rev|wc-red-brick|wc-pergola-floor|dp-courtyard-tile|zl-concrete|zl-sidewalk|zl-square-tile)$/.test(n) ||
+    /abutment|peninsula-courtyard/.test(nodeName)
 }
 
 function classifyBuilding(n, maxY) {
@@ -248,6 +256,7 @@ const campusMask = new Uint8Array(N)
 const groundId = new Uint8Array(N)
 const groundH = new Float32Array(N).fill(-99)
 const waterMask = new Uint8Array(N)
+const dryDeckMask = new Uint8Array(N)
 const lotusMask = new Uint8Array(N)
 const bridgeMask = new Uint8Array(N)
 const bldId = new Uint8Array(N)
@@ -302,7 +311,9 @@ for (let ni = 0; ni < gltf.nodes.length; ni++) {
 
     const isWater = mName === 'lake-water'
     const isLotus = /^lotus-leaf/.test(mName)
-    const isBridge = classifyBridge(mName)
+    const nodeName = node.name || ''
+    const isBridge = classifyBridge(mName, nodeName)
+    const isDryDeck = isLakesideLandDeck(mName, nodeName)
     const gClass = classifyGround(mName)
     const pClass = classifyPlant(mName)
 
@@ -330,7 +341,7 @@ for (let ni = 0; ni < gltf.nodes.length; ni++) {
     }
 
     const bClass = classifyBuilding(mName, maxY)
-    if (!isWater && !isLotus && !isBridge && gClass === G.NONE && bClass === B.NONE) continue
+    if (!isWater && !isLotus && !isBridge && !isDryDeck && gClass === G.NONE && bClass === B.NONE) continue
 
     for (let t = 0; t < count; t += 3) {
       const ia = idxArr ? idxArr[t] : t
@@ -367,6 +378,9 @@ for (let ni = 0; ni < gltf.nodes.length; ni++) {
       }
       if (isBridge && norm.y > 0.35 && triMaxY < 4.5 && triMaxY > -0.3) {
         rasterTri(px0, pz0, ay, px1, pz1, by, px2, pz2, cy, idx => { bridgeMask[idx] = 1 })
+      }
+      if (isDryDeck && norm.y > 0.35 && triMaxY >= -0.05 && triMaxY < 2.2) {
+        rasterTri(px0, pz0, ay, px1, pz1, by, px2, pz2, cy, idx => { dryDeckMask[idx] = 1 })
       }
       if (gClass !== G.NONE && norm.y > 0.45 && triMaxY < 2.2) {
         const pr = G_PRIO[gClass]
@@ -407,14 +421,17 @@ for (const b of campusData.buildings || []) {
   }
 }
 
-// Keep restored southern waterway pristine
+// Keep restored southern waterway pristine, then carve out real dry lakeside decks/abutments above water
 rasterPoly(southBankFootprint, null, idx => {
-  if (!bridgeMask[idx]) {
+  if (!bridgeMask[idx] && !dryDeckMask[idx]) {
     waterMask[idx] = 1
     bldId[idx] = B.NONE
     bldH[idx] = -99
   }
 })
+for (let i = 0; i < N; i++) {
+  if (dryDeckMask[i] && !bridgeMask[i]) waterMask[i] = 0
+}
 
 fs.writeFileSync(path.join(OUT_DIR, 'campusMask.bin'), campusMask)
 fs.writeFileSync(path.join(OUT_DIR, 'groundId.bin'), groundId)
