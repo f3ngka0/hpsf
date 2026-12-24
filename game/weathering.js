@@ -162,9 +162,10 @@ export function roadFinish(mat,n,maps,noise,wet,quality){
   const p=positionWorld,coord=p.xz
   const concrete=/concrete|forecourt/.test(n),line=paintedLine.test(n),stone=/paver|tile|brick|grate|walk|mosaic/.test(n)
   if(quality?.shaderTier==='lite'){
+    const baseRgb=mat.userData?.vertexTint?attribute('color','vec3'):materialColor.rgb
     const low=texture(noise,coord.mul(.057)).r
     const scan=texture(maps.grain,coord.mul(vec2(.191,-.191))).r
-    const base=concrete?mix(materialColor.rgb,vec3(.39,.338,.256),.52):materialColor.rgb
+    const base=concrete?mix(baseRgb,vec3(.39,.338,.256),.52):baseRgb
     let col=base.mul(scan.mul(.85).add(.52)).mul(low.mul(.52).add(.72))
     if(/redbrick|pinkwalk|pinktile/.test(n))col=mix(col,vec3(.36,.167,.122).mul(scan.mul(.85).add(.52)),.58)
     const pool=low.add(wet.mul(.092)).smoothstep(.646,.695)

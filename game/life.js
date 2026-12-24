@@ -119,14 +119,14 @@ export function landscape(scene,space,data,winter,camera,quality){
   const allowRolling=!isLow&&quality?.rollingLeaves!==false
   const rollingDistSq=(quality?.rollingDist??56)**2
   const rnd=random(9063),tmp=new T.Object3D(),paint=new T.Color()
-  const CHUNK_SIZE=48,LITTER_DIST=isLow?35:58,staticChunks=[]
-  function batch(geo,n,material=new T.MeshStandardMaterial({side:T.DoubleSide})){
+  const CHUNK_SIZE=isLow?160:96,LITTER_DIST=isLow?40:64,staticChunks=[]
+  function batch(geo,n,material=new T.MeshStandardMaterial({side:T.DoubleSide}),chunkSize=CHUNK_SIZE){
     const cells=new Map()
     let total=0
     const add=(x,y,z,w,h,d,c,rx=0,rz=0)=>{
       if(total>=n)return
       total++
-      const key=`${Math.floor(x/CHUNK_SIZE)},${Math.floor(z/CHUNK_SIZE)}`
+      const key=`${Math.floor(x/chunkSize)},${Math.floor(z/chunkSize)}`
       let list=cells.get(key)
       if(!list){list=[];cells.set(key,list)}
       list.push(x,y,z,w,h,d,c,rx,rnd()*Math.PI*2,rz,.56+rnd()*.65)
@@ -160,8 +160,9 @@ export function landscape(scene,space,data,winter,camera,quality){
   const {geo:leafGeo,mat:dry}=sharedLeaf
   const slip=receipt(quality?.anisotropy??8)
   dry.name='路面 · 卷边落叶'
-  const leaf=batch(leafGeo,Math.max(1000,Math.round(46000*litterScale)),dry),paper=batch(slip.geo,Math.max(64,Math.round(520*litterScale)),slip.mat)
-  const can=batch(new T.CylinderGeometry(.031,.032,.118,10),Math.max(24,Math.round(125*litterScale)),new T.MeshStandardMaterial({metalness:.68,roughness:.33}))
+  const leaf=batch(leafGeo,Math.max(1000,Math.round(46000*litterScale)),dry,CHUNK_SIZE)
+  const paper=batch(slip.geo,isLow?0:Math.max(64,Math.round(520*litterScale)),slip.mat,1000)
+  const can=batch(new T.CylinderGeometry(.031,.032,.118,10),isLow?0:Math.max(24,Math.round(125*litterScale)),new T.MeshStandardMaterial({metalness:.68,roughness:.33}),1000)
   const loose=space.loose=[],mobile=random(13971)
   const colors=[0xcb8942,0xa15f30,0xba9744,0xe3bc60,0x858033,0x966334]
   function scatter(x,z,litter=false){

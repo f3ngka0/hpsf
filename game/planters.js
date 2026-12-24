@@ -101,22 +101,44 @@ function tile(count,profile,gap){
   return flat
 }
 
-function courses(world,center,mat,rng){
+function coursesAll(world,centers,mat,rng){
+  if(!centers.length)return
+  const rimProfile=[[1.18,.001],[1.39,.001],[1.4,.009],[1.4,.074],[1.392,.082],[1.185,.082],[1.18,.077],[1.18,.001]]
+  const rimGeo=tile(40,rimProfile,.003)
+  const bodyGeos=[0,1,2].map(row=>{
+    const r=1.36-row*.04/3
+    return tile(36,[[r-.04,.004],[r+.009,.004],[r+.013,.008],[r,.082],[r-.005,.086],[r-.04,.086],[r-.04,.004]],.005)
+  })
+  const transform=new T.Matrix4(),rot=new T.Matrix4(),trans=new T.Matrix4(),color=new T.Color()
+  // Emit 1 InstancedMesh for all glazed rims + 3 InstancedMeshes for the 3 brick courses (4 draws total vs 4*N).
   for(let row=0;row<4;row++){
-    const rim=row===3,n=rim?40:36,r=1.36-row*.04/3
-    const profile=rim?
-      [[1.18,.001],[1.39,.001],[1.4,.009],[1.4,.074],[1.392,.082],[1.185,.082],[1.18,.077],[1.18,.001]]:
-      [[r-.04,.004],[r+.009,.004],[r+.013,.008],[r,.082],[r-.005,.086],[r-.04,.086],[r-.04,.004]]
-    const strip=new T.InstancedMesh(tile(n,profile,rim?.003:.005),mat,n)
-    const transform=new T.Matrix4()
+    const rim=row===3,n=rim?40:36,geo=rim?rimGeo:bodyGeos[row]
+    const strip=new T.InstancedMesh(geo,mat,n*centers.length)
     strip.name=rim?'釉面压顶':'红陶面砖'
-    for(let i=0;i<n;i++){
-      transform.makeRotationY(tau*(i+.5*(row%2))/n)
-      strip.setMatrixAt(i,transform)
-      const color=new T.Color(rim?0x83a8b4:rng()<.45?0xaf6a52:0x994e3b)
-      strip.setColorAt(i,color.multiplyScalar((.63+rng()*.58)*(row===0?.69:1)))
+    if(centers.length===1){
+      const center=centers[0]
+      for(let i=0;i<n;i++){
+        transform.makeRotationY(tau*(i+.5*(row%2))/n)
+        strip.setMatrixAt(i,transform)
+        color.setHex(rim?0x83a8b4:rng()<.45?0xaf6a52:0x994e3b)
+        strip.setColorAt(i,color.multiplyScalar((.63+rng()*.58)*(row===0?.69:1)))
+      }
+      strip.position.set(center.x,center.y+.09*row,center.z)
+    }else{
+      let idx=0
+      for(const center of centers){
+        trans.makeTranslation(center.x,center.y+.09*row,center.z)
+        for(let i=0;i<n;i++){
+          rot.makeRotationY(tau*(i+.5*(row%2))/n)
+          transform.multiplyMatrices(trans,rot)
+          strip.setMatrixAt(idx,transform)
+          color.setHex(rim?0x83a8b4:rng()<.45?0xaf6a52:0x994e3b)
+          strip.setColorAt(idx,color.multiplyScalar((.63+rng()*.58)*(row===0?.69:1)))
+          idx++
+        }
+      }
     }
-    strip.position.set(center.x,center.y+.09*row,center.z)
+    strip.computeBoundingSphere()
     strip.receiveShadow=strip.castShadow=true
     world.add(strip)
   }
@@ -209,15 +231,16 @@ export function planters(world,noise,wet,wind,time,rng,quality){
       }
     },
     finish(){
-      const merged={green:[],bronze:[],flower:[]}
+      const merged={green:[],bronze:[],flower:[]},centers=[]
       for(const {center,...clusters} of beds.values()){
         if(!center)continue
         const distance=positionWorld.xz.sub(vec2(center.x,center.z)).length()
         const contact=mix(.43,1,distance.smoothstep(1.33,1.57))
-        for(const m of paving)m.colorNode=m.colorNode.mul(contact)
-        courses(world,center,clay,rng)
+        for(const m of paving)if(m.colorNode)m.colorNode=m.colorNode.mul(contact)
+        centers.push(center)
         for(const [kind,items] of Object.entries(clusters))merged[kind].push(...items)
       }
+      coursesAll(world,centers,clay,rng)
       const transform=new T.Object3D(),tint=new T.Color()
       for(const [kind,items] of Object.entries(merged)){
         if(!items.length)continue

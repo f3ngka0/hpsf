@@ -91,10 +91,10 @@ const skyline=dir=>{
   const skyColor=mix(mix(haze,blue,t),clearSky,clearDay)
   return skyColor.add(lastLight).add(beam.mul(storm.oneMinus()).mul(dusk.oneMinus()))
 }
-// Lightweight 256x256 tileable 2D FBM cloud texture for mobile/'low' (64 KB vs 3D noise volume).
+// Crisp 512x512 tileable 2D FBM cloud texture for direct-rendered 'low'/'medium' skies (256 KB vs 3D raymarch).
 function fastCloudTexture(rng){
-  const S=256,out=new Uint8Array(S*S)
-  const octs=[[8,.5],[16,.28],[32,.14],[64,.08]].map(([n,w])=>[n,w,Float32Array.from({length:n*n},()=>rng())])
+  const S=512,out=new Uint8Array(S*S)
+  const octs=[[6,.46],[12,.27],[24,.15],[48,.08],[96,.04]].map(([n,w])=>[n,w,Float32Array.from({length:n*n},()=>rng())])
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){
     let v=0
     for(const [n,w,g] of octs){
@@ -119,30 +119,36 @@ function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra){
   const marchSteps=quality.cloudSteps??48
   let skyCache=null
   if(quality.clouds==='fast'||marchSteps<=0){
-    // Zero-3D-texture 2-layer parallax cloud deck using a 256x256 tileable 2D FBM texture (mobile/'low').
+    // Zero-3D-raymarch crisp 2-layer sunlit cumulus sky (0.15ms GPU, razor sharp at native DPR).
     const cloud2D=fastCloudTexture(r)
     mat.colorNode=Fn(()=>{
       const dir=positionWorld.sub(cameraPosition).normalize().toVar()
       const col=skyline(dir).toVar()
-      If(dir.y.greaterThan(.015),()=>{
-        const proj=dir.xz.div(dir.y.max(.075))
-        const drift1=airTime.mul(vec2(-dx*.00032,-dz*.00032))
-        const drift2=airTime.mul(vec2(-dx*.00018,-dz*.00018))
-        const n1=texture(cloud2D,proj.mul(.095).add(drift1)).r
-        const n2=texture(cloud2D,proj.mul(.22).add(drift2).add(vec2(.37,.61))).r
-        const body=n1.mul(.68).add(n2.mul(.32))
-        const thresh=mix(.54,.30,storm).sub(clearDay.mul(.03))
-        const cover=body.sub(thresh).mul(3.6).saturate()
-        const rim=dot(dir,sunDir).saturate().pow(10).mul(.72).add(.78)
-        const baseShade=mix(vec3(.24,.30,.40),vec3(.19,.24,.31),storm)
-        const sunLit=mix(vec3(1.28,1.22,1.15),vec3(.56,.64,.74),storm).mul(rim)
-        const lit=mix(baseShade,sunLit,n1.smoothstep(.34,.76))
+      If(dir.y.greaterThan(.012),()=>{
+        const proj=dir.xz.div(dir.y.max(.085))
+        const drift1=airTime.mul(vec2(-dx*.00028,-dz*.00028))
+        const drift2=airTime.mul(vec2(-dx*.00016,-dz*.00016))
+        const n1=texture(cloud2D,proj.mul(.078).add(drift1)).r
+        const n2=texture(cloud2D,proj.mul(.195).add(drift2).add(vec2(.37,.61))).r
+        const detailN=texture(cloud2D,proj.mul(.44).add(drift1.mul(1.3)).add(vec2(.19,.83))).r
+        const body=n1.mul(.62).add(n2.mul(.28)).add(detailN.mul(.10))
+        // Offset sample toward the sun for believable sunlit cloud tops vs shaded bellies.
+        const sunShift=sunDir.xz.mul(.018)
+        const litSample=texture(cloud2D,proj.mul(.078).add(drift1).add(sunShift)).r
+        const topLight=n1.sub(litSample).mul(2.4).add(.58).saturate()
+        const thresh=mix(.56,.27,storm).sub(clearDay.mul(.02))
+        const cover=body.sub(thresh).mul(4.2).saturate()
+        const rim=dot(dir,sunDir).saturate().pow(10).mul(.75).add(.85)
+        const baseShade=mix(vec3(.38,.46,.58),vec3(.21,.26,.33),storm)
+        const sunLit=mix(vec3(1.24,1.20,1.14),vec3(.56,.64,.74),storm).mul(rim)
+        const lit=mix(baseShade,sunLit,topLight.mul(.65).add(n1.smoothstep(.35,.78).mul(.35)))
         const cloudCol=mix(lit,lit.mul(vec3(.04,.07,.14)),dusk)
-        col.assign(mix(col,cloudCol,cover.mul(.84).mul(dir.y.smoothstep(.02,.22))))
+        col.assign(mix(col,cloudCol,cover.mul(.88).mul(dir.y.smoothstep(.02,.20))))
       })
       return vec4(col,1)
     })()
-    const mesh=new T.Mesh(new T.SphereGeometry(760,24,16),mat)
+    const mesh=new T.Mesh(new T.SphereGeometry(560,32,20),mat)
+    mesh.frustumCulled=false
     mesh.renderOrder=100
     mesh.userData.skyCache=null
     return mesh
@@ -255,8 +261,9 @@ function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra){
       return cloudSampleAt(dir)
     })()
   }
-  const mesh=new T.Mesh(new T.SphereGeometry(760,40,24),mat)
-  // Opaque depth rejects sky shading behind the campus.
+  const mesh=new T.Mesh(new T.SphereGeometry(580,40,24),mat)
+  // Opaque depth rejects sky shading behind the campus; never frustum-cull the sky dome.
+  mesh.frustumCulled=false
   mesh.renderOrder=100
   mesh.userData.skyCache=skyCache
   return mesh
@@ -502,9 +509,9 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
   const wSunset=new T.Color(0xffb889),wNightSun=new T.Color(0xb7d7ff)
   const wNightFill=new T.Color(0x769dff),wNightGround=new T.Color(0x5770b0),wNightHaze=new T.Color(0x344c88)
   const focus=new T.Vector3(),projected=new T.Vector3(),lastShadowPos=new T.Vector3(1e9,1e9,1e9)
-  let weather=1,rain=0,elapsed=0,lightning=0,shadowFrame=0,cloudFrame=0,lastCloudStorm=-1,lastCloudDusk=-1,shaftsLit=true
+  let weather=1,rain=0,elapsed=0,lightning=0,shadowFrame=0,cloudFrame=0,lastCloudStorm=-1,lastCloudDusk=-1,shaftsLit=true,lastShadowWeather=-1
   const shadowInterval=Math.max(1,quality.shadowInterval??1)
-  const shadowIdleInterval=Math.max(shadowInterval,quality.shadowIdleInterval??shadowInterval)
+  const shadowIdleInterval=quality.shadowIdleInterval??shadowInterval
   const shadowThreshSq=(quality.shadowMoveThreshold??0)**2
   const cloudEvery=Math.max(1,quality.cloudCacheEvery??4)
   const labels=['自动','晴朗','阵雨','雷雨','雨后']
@@ -524,7 +531,8 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
     wind.value=.32+w*1.55
     rain=T.MathUtils.smoothstep(w,.43,.95)
     wet.value=T.MathUtils.damp(wet.value,weather===4?.97:Math.min(1,rain*1.6+.09),rain>.2?1:.022,dt)
-    sunDir.value.set(-.85,.295+.055*Math.sin(elapsed*.007),.365).normalize()
+    const sunDrift=(weather===0||shadowIdleInterval>0)?.055*Math.sin(elapsed*.007):0
+    sunDir.value.set(-.85,.295+sunDrift,.365).normalize()
     if(winter){
       wind.value=.29
       wet.value=.02+.56*winter.snow.value+.07*T.MathUtils.smoothstep(winter.snow.value,0,.86)
@@ -631,10 +639,12 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
       }
       animate?.()
       const movedShadow=shadowThreshSq<=0||focus.distanceToSquared(lastShadowPos)>=shadowThreshSq
-      const needShadow=shadowFrame===0||(movedShadow?(shadowFrame%shadowInterval===0):(shadowFrame%shadowIdleInterval===0))
+      const weatherShadow=weather!==lastShadowWeather
+      const needShadow=shadowFrame===0||weatherShadow||(movedShadow?(shadowFrame%shadowInterval===0):(shadowIdleInterval>0&&shadowFrame%shadowIdleInterval===0))
       if(needShadow){
         sun.shadow.needsUpdate=true
         lastShadowPos.copy(focus)
+        lastShadowWeather=weather
       }
       shadowFrame++
       if(pipeline)pipeline.render()

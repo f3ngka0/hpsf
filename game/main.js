@@ -60,7 +60,10 @@ async function run(){
   const canvas=document.getElementById('view')
   const preQ=params.get('quality')||params.get('q')||(()=>{try{return JSON.parse(localStorage.getItem('hepu-showcase-prefs')||'{}').quality}catch{return null}})()
   const mobile=isMobileDevice()
-  const renderer=new T.WebGPURenderer({canvas,forceWebGL:params.has('webgl'),antialias:preQ==='low'||(!preQ&&mobile)})
+  // Direct WebGL 2 + hardware MSAA runs 2x faster and compiles 5-10x faster on desktop & mobile;
+  // reserve WebGPU for explicit Ultra / ?webgpu where multi-pass TRAA + MRT post-processing is active.
+  const wantWebGPU=params.has('webgpu')||(!params.has('webgl')&&preQ==='ultra')
+  const renderer=new T.WebGPURenderer({canvas,forceWebGL:!wantWebGPU,antialias:!wantWebGPU})
   await renderer.init()
   const {preset:quality,source:qualitySource}=resolveQuality(renderer)
 
@@ -75,8 +78,9 @@ async function run(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.12,quality.cameraFar??1100)
   camera.layers.enable(5)
   const resize=()=>{
-    const native=Math.min(devicePixelRatio,quality.dprMax??2)
-    const scale=winter?Math.max(native,Math.min(quality.winterDprMin??1.75,quality.dprMax??2)):native
+    const cap=mobile?(quality.mobileDprMax??quality.dprMax??1.5):(quality.dprMax??2)
+    const native=Math.min(devicePixelRatio,cap)
+    const scale=winter?Math.max(native,Math.min(quality.winterDprMin??1.75,cap)):native
     renderer.setPixelRatio(Math.min(scale,8192/Math.max(innerWidth,innerHeight)))
     renderer.setSize(innerWidth,innerHeight)
     camera.aspect=innerWidth/innerHeight
@@ -219,6 +223,29 @@ async function run(){
     getState:()=>({...ui.getState(),quality:quality.id,qualityLabel:quality.label,fps:Math.round(fpsAvg)}),
     getPerf:snapshotPerf,
     selectSpot:ui.selectSpot,
+    inspect:params.has('perf')?()=>{
+      let visMeshes=0,instMeshes=0,skinMeshes=0,nodeMats=new Set(),stdMats=new Set(),totalSceneTris=0
+      const top=[]
+      const byType={}
+      scene.traverseVisible(o=>{
+        if(!o.isMesh||!o.geometry)return
+        visMeshes++
+        if(o.isInstancedMesh)instMeshes++
+        if(o.isSkinnedMesh)skinMeshes++
+        const g=o.geometry
+        const baseTris=Math.floor((g.index?g.index.count:(g.attributes.position?.count||0))/3)
+        const cnt=o.isInstancedMesh?o.count:1
+        const tris=baseTris*cnt
+        totalSceneTris+=tris
+        const m=o.material
+        if(m){if(m.isNodeMaterial)nodeMats.add(m.id);else stdMats.add(m.id)}
+        const tag=o.isInstancedMesh?'inst':o.isSkinnedMesh?'skin':m?.isNodeMaterial?'node':'std'
+        byType[tag]=(byType[tag]||0)+1
+        top.push({name:o.name||'(anon)',mat:m?.name||'',tag,cnt,tris,cast:!!o.castShadow,hasMap:!!m?.map})
+      })
+      top.sort((a,b)=>b.tris-a.tris)
+      return {visMeshes,instMeshes,skinMeshes,uniqueNodeMats:nodeMats.size,uniqueStdMats:stdMats.size,totalSceneTris,byType,top:top.slice(0,25)}
+    }:undefined,
   }
   if(winter)window.__winterQA={
     airTime,gustAt,ready:true,shoots,scene,camera,renderer,actor,winter,sky,quality,

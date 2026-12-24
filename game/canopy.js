@@ -42,7 +42,7 @@ export function canopy(world,atlas,wind,wet,random,options){
   const branch=new T.Object3D(),color=new T.Color(),purpleTint=new T.Color(1.4,.32,.55)
   const shadowCells=new Map(),hedgeCells=new Map()
   const pushCell=(cells,x,z,matArr,colArr)=>{
-    const key=(Math.floor(x/64)<<12)^Math.floor(z/64)
+    const key=(Math.floor(x/160)<<12)^Math.floor(z/160)
     let bucket=cells.get(key)
     if(!bucket){bucket={matrices:[],colors:[]};cells.set(key,bucket)}
     for(let i=0;i<16;i++)bucket.matrices.push(matArr[i])

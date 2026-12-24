@@ -241,23 +241,47 @@ function applyAnisotropy(m,anisotropy){
   if(m.roughnessMap)m.roughnessMap.anisotropy=anisotropy
   if(m.metalnessMap)m.metalnessMap.anisotropy=anisotropy
 }
-function finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy=8,walkerCount=8,quality=null){
+function finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy=8,walkerCount=8,quality=null,winter=false,barkCache=null){
   if(m.userData.soil)return m
   const n=m.name
   applyAnisotropy(m,anisotropy)
+  const isLow=quality?.id==='low'&&!winter
+  const isMed=quality?.id==='medium'&&!winter
   if(barkPhoto&&/^(?:palm-(?:ave|royal)-bark|lake-palm-trunk|wc-bark|tree-.*bark.*|willow-bark|cycad-trunk-dark|lake-bark|garden-bark|bark)$/.test(n)){
+    if(isLow)return m
     barkPhoto.anisotropy=anisotropy
-    return bark(m,barkPhoto,noise,wet,/palm/.test(n))
+    const isPalm=/palm/.test(n)
+    const key=isPalm?'palm':'tree'
+    if(barkCache?.[key])return barkCache[key]
+    const bm=bark(m,barkPhoto,noise,wet,isPalm)
+    if(barkCache)barkCache[key]=bm
+    return bm
   }
   if(n==='eg-lantern-red')return lanternSilk()
-  if(fittings.test(n))return wornFinish(m,maps,noise,wet,quality)
   const road=roads.test(n)||paintedLine.test(n)
-  if(road||grass.test(n)||foliage.test(n)||masonry.test(n)){
+  const isGrass=grass.test(n),isFoliage=foliage.test(n),isMasonry=masonry.test(n),isFit=fittings.test(n)
+  // On low (daily), keep all static architecture, roads, grass and fittings as native
+  // MeshStandardMaterial — shares 2-4 cached WebGL2 PBR shaders (like hpsf-campus) instead of
+  // compiling hundreds of custom TSL node graphs.
+  if(isLow&&!isFoliage){
+    if(glass.test(n)){m.roughness=.16;m.metalness=.28;m.color.multiplyScalar(.65)}
+    if(/lamp-(globe|glass|glow|head)/.test(n))m.emissive.setHex(0xffaf58).multiplyScalar(3.4)
+    return m
+  }
+  // On medium (daily), keep textured walls/fittings/grass as native MeshStandardMaterial
+  // so GLB WebP textures stay crisp and shader compile stays fast; keep TSL on foliage & roads.
+  if(isMed&&!isFoliage&&!road&&m.map){
+    if(glass.test(n)){m.roughness=.16;m.metalness=.28;m.color.multiplyScalar(.65)}
+    if(/lamp-(globe|glass|glow|head)/.test(n))m.emissive.setHex(0xffaf58).multiplyScalar(3.4)
+    return m
+  }
+  if(isFit)return wornFinish(m,maps,noise,wet,quality)
+  if(road||isGrass||isFoliage||isMasonry){
     const mat=new T.MeshStandardNodeMaterial()
     // Copy PBR properties without replacing NodeMaterial's shader graph.
     T.MeshStandardMaterial.prototype.copy.call(mat,m)
     if(m.userData?.vertexTint)mat.userData.vertexTint=true
-    if(road||grass.test(n)){
+    if(road||isGrass){
       const uv=positionWorld.xz
       const patch=texture(noise,uv.mul(.078)).r
       const grit=texture(noise,uv.mul(.57))
@@ -266,12 +290,14 @@ function finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy=8,walkerCount=8,
       if(!road&&!/track|block|corridor-grass|ave-grass/.test(n))soilTint(mat,grove.map,noise,wet)
       // Shade the ground directly. A transparent shadow quad would overwrite
       // the normal and roughness attachments underneath the character.
-      const distanceToFoot=foot=>positionWorld.sub(foot).mul(vec3(1,1.6,1)).length()
-      let nearest=distanceToFoot(feet)
-      for(let i=0;i<walkerCount;i++)nearest=nearest.min(distanceToFoot(walkers.element(i)))
-      const contact=nearest.smoothstep(.06,.63)
-      mat.colorNode=mat.colorNode.mul(mix(.35,1,contact))
-    } else if(masonry.test(n)){
+      if(walkerCount>0||!isLow){
+        const distanceToFoot=foot=>positionWorld.sub(foot).mul(vec3(1,1.6,1)).length()
+        let nearest=distanceToFoot(feet)
+        for(let i=0;i<walkerCount;i++)nearest=nearest.min(distanceToFoot(walkers.element(i)))
+        const contact=nearest.smoothstep(.06,.63)
+        mat.colorNode=mat.colorNode.mul(mix(.35,1,contact))
+      }
+    } else if(isMasonry){
       masonryFinish(mat,n,maps,noise,wet,quality)
     } else {
       const p=positionLocal
@@ -292,7 +318,9 @@ function finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy=8,walkerCount=8,
   return m
 }
 const keepNamedMat=/(?:glass|window|win(?:[-_\d]|$)|pane|front-reflection|lamp|glow|globe|beacon|drape|curtain|eg-lantern|spt-china-flag|tb-beige-tile|spt-drain-grate|spt-gym-plinth|spt-flag-granite|spt-track-|lake-water|^cen-)/i
-const flatNoShadow=/lake-water|campus-edge|^(?:ground-|soil|paving|concrete|east-red-brick|avenue-yellow|line$|court-|sport-|garden-grass|lake-bed|lake-sidewalk|lake-concrete|spt-track|spt-concrete|cen-corr-floor|edge-transition)|-(?:yline|wline|road-paint|line-white|road-yellow|road-white|white-line|grass|paver|paving|asphalt|concrete|greytile|pinktile|redbrick|forecourt|mosaicpath)$/
+const keepNamedMatDaily=/(?:front-reflection|lamp-(?:globe|glass|glow|head)|eg-lantern|spt-china-flag|lake-water)/i
+const flatNoShadow=/lake-water|campus-edge|edge-foliage|transition-terrain|^(?:ground-|soil|paving|concrete|east-red-brick|avenue-yellow|line$|court-|sport-|garden-grass|lake-bed|lake-sidewalk|lake-concrete|spt-track|spt-concrete|cen-corr-floor|edge-transition)|-(?:yline|wline|road-paint|line-white|road-yellow|road-white|white-line|grass|paver|paving|asphalt|concrete|greytile|pinktile|redbrick|forecourt|mosaicpath)$/
+const bgFillerMat=/^(?:campus-edge-(?:roof|tile|leaf-card|bark-bg|facade-|shutters|walk|road|apron)|edge-foliage-)/
 function winterSurfaceKind(name){
   if(name==='lake-water')return 'lake'
   if(/hedge|shrub|bush|croton/.test(name))return 'bush'
@@ -302,30 +330,59 @@ function winterSurfaceKind(name){
   if(roads.test(name)||paintedLine.test(name)||/step|walkway|bridge-deck|plaza|pavement|road-|path-|ground-.*line/.test(name))return 'path'
   return 'ledge'
 }
-function collapseArch(m){
+function collapseArch(m,quality,winter){
   const n=m.name||''
   if(!m.isNodeMaterial)return 'std'
+  const lite=quality?.shaderTier==='lite'
   if(fittings.test(n)&&n!=='teak'&&n!=='bench')return 'fit'
-  if(masonry.test(n)&&n!=='eg-white-tile'&&!/curb|tile|brick|stone|old|plaster|aged|booth/.test(n)&&!roads.test(n)&&!paintedLine.test(n)&&!grass.test(n))return 'mas'
+  if(masonry.test(n)&&n!=='eg-white-tile'&&!roads.test(n)&&!paintedLine.test(n)&&!grass.test(n)){
+    if(/curb/.test(n))return lite?'mas-curb':null
+    if(lite)return 'mas'
+    if(/old|plaster|aged|booth/.test(n))return 'mas-old'
+    if(/tile|brick|stone/.test(n))return 'mas-tile'
+    return 'mas'
+  }
+  if(lite&&!winter&&(roads.test(n)||paintedLine.test(n))&&n!=='ground-corridor-concrete'){
+    if(/redbrick|pinkwalk|pinktile/.test(n))return 'rd-brick'
+    if(/concrete|forecourt/.test(n))return 'rd-conc'
+    return 'rd-other'
+  }
   return null
 }
-function collapseSolidMaterials(meshes,winter,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality){
+function collapseSolidMaterials(meshes,winter,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality,barkCache){
   const buckets=new Map(),geomUsers=new Map()
+  const keepRe=winter?keepNamedMat:keepNamedMatDaily
   for(const {o} of meshes){
     if(!o.visible||o.isInstancedMesh||o.isSkinnedMesh||o.morphTargetInfluences)continue
     geomUsers.set(o.geometry,(geomUsers.get(o.geometry)||0)+1)
     const m=o.material
-    if(!m||!m.isMeshStandardMaterial||m.map||m.normalMap||m.roughnessMap||m.metalnessMap||
-       m.alphaMap||m.emissiveMap||m.transparent||m.alphaTest||m.vertexColors||m.userData?.soil)continue
+    if(!m||!m.isMeshStandardMaterial||m.transparent||m.alphaMap||m.emissiveMap||m.vertexColors||m.userData?.soil)continue
     if(m.emissive&&(m.emissive.r+m.emissive.g+m.emissive.b)>1e-4)continue
-    if(keepNamedMat.test(m.name||''))continue
-    const arch=collapseArch(m)
-    if(!arch)continue
+    if(keepRe.test(m.name||''))continue
     const g=o.geometry
-    if(!g.attributes.normal||g.attributes.position.count>32768||
-       Object.keys(g.attributes).some(k=>!['position','normal','uv'].includes(k)))continue
+    if(Object.keys(g.attributes).some(k=>!['position','normal','uv'].includes(k)))continue
+    if(!g.attributes.normal)g.computeVertexNormals()
+    const hasTex=!!(m.map||m.normalMap||m.roughnessMap||m.metalnessMap)
     const kind=winter?winterSurfaceKind(m.name||''):'all'
-    const key=[arch,m.side,Math.round(m.roughness*10),Math.round(m.metalness*10),kind].join('|')
+    let key=null
+    if(!hasTex&&!m.alphaTest){
+      const arch=collapseArch(m,quality,winter)
+      if(!arch)continue
+      key=['solid',arch,m.side,Math.round(m.roughness*2),Math.round(m.metalness*2),kind].join('|')
+    }else if(hasTex){
+      const texArch=!m.isNodeMaterial?'tex-std':(!winter&&foliage.test(m.name||'')&&m.alphaTest>0?'tex-foliage':null)
+      if(!texArch)continue
+      key=[
+        texArch,
+        m.map?.source?.id||0,
+        m.normalMap?.source?.id||0,
+        m.roughnessMap?.source?.id||0,
+        m.metalnessMap?.source?.id||0,
+        m.side,Math.round((m.alphaTest||0)*10),
+        Math.round(m.roughness*2),Math.round(m.metalness*2),kind,
+      ].join('|')
+    }
+    if(!key)continue
     let list=buckets.get(key)
     if(!list){list=[];buckets.set(key,list)}
     list.push(o)
@@ -333,10 +390,26 @@ function collapseSolidMaterials(meshes,winter,noise,barkPhoto,maps,grove,anisotr
   for(const [key,list] of buckets){
     const uniqueMats=new Set(list.map(o=>o.material))
     if(uniqueMats.size<2)continue
-    const arch=key.slice(0,3)
+    const parts=key.split('|'),mode=parts[0],arch=parts[1]
     const first=list[0].material
     let shared
-    if(arch==='std'){
+    if(mode==='tex-std'){
+      shared=new T.MeshStandardMaterial({
+        name:first.name,color:0xffffff,vertexColors:true,
+        map:first.map||null,normalMap:first.normalMap||null,
+        roughnessMap:first.roughnessMap||null,metalnessMap:first.metalnessMap||null,
+        alphaTest:first.alphaTest||0,roughness:first.roughness,metalness:first.metalness,side:first.side,
+      })
+      if(first.normalScale)shared.normalScale.copy(first.normalScale)
+    }else if(mode==='tex-foliage'){
+      const base=new T.MeshStandardMaterial({
+        name:first.name,color:0xffffff,vertexColors:true,
+        map:first.map||null,normalMap:first.normalMap||null,
+        alphaTest:first.alphaTest||0,roughness:first.roughness,metalness:first.metalness,side:first.side,
+      })
+      if(first.normalScale)base.normalScale.copy(first.normalScale)
+      shared=finishMaterial(base,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality,winter,barkCache)
+    }else if(arch==='std'){
       shared=new T.MeshStandardMaterial({
         name:first.name,color:0xffffff,vertexColors:true,
         roughness:first.roughness,metalness:first.metalness,side:first.side,
@@ -347,7 +420,7 @@ function collapseSolidMaterials(meshes,winter,noise,barkPhoto,maps,grove,anisotr
         roughness:first.roughness,metalness:first.metalness,side:first.side,
       })
       base.userData.vertexTint=true
-      shared=finishMaterial(base,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality)
+      shared=finishMaterial(base,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality,winter,barkCache)
     }
     for(const o of list){
       const c=o.material.color
@@ -365,9 +438,10 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   let flagMap
   const anisotropy=quality.anisotropy??8
   const meshes=[],materials=new Map(),noise=noiseMap(anisotropy)
-  const grove=groveAtlas()
-  const lawns=prepareLawns(world,noise,wet,winter,quality)
+  const grove=groveAtlas(quality.id==='low'&&!winter?64:quality.id==='medium'&&!winter?512:2048)
+  const lawns=(!winter&&quality.skipMeadow&&(quality.understoryDensity??1)<=0)?[]:prepareLawns(world,noise,wet,winter,quality)
   const maps=await surfaces(random(384),quality)
+  const barkCache={}
   const garden=planters(world,noise,wet,wind,time,random(491),quality)
   const sight=blockers(),survey=quality.skipWoodReplace?{sample(){},finish(){return {mature:[],rows:[],shrubs:[]}}}:woodSurvey()
   const sites=[],oldCrowns=new Map(),groundLeaves=[]
@@ -399,6 +473,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
     if(settle(o))settled=true
     const g=o.geometry,n=o.material.name
     if(n==='spt-china-flag'&&o.material.map){flagMap=o.material.map;o.visible=false;return}
+    if(quality.skipBackgroundCity&&bgFillerMat.test(n)){o.visible=false;return}
     const solid=!foliage.test(n)&&!o.material.alphaTest&&!/campus-edge|transition-terrain|ground-leaf|edge-bg/.test(n)
     if(solid){count+=g.attributes.position.count;indexCount+=g.index?.count??g.attributes.position.count}
     meshes.push({o,solid})
@@ -451,7 +526,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
     if(!trackFan(o))plants.sample(o,pts,idx)
     palms.sample(o,pts)
     leaves(o,pts,idx)
-    if(!materials.has(m))materials.set(m,n==='lake-water'?lake:finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality))
+    if(!materials.has(m))materials.set(m,n==='lake-water'?lake:finishMaterial(m,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality,!!winter,barkCache))
     o.material=materials.get(m)
     garden.sample(o,pts,idx)
     o.receiveShadow=true
@@ -475,8 +550,8 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   facades(world,noise,wet,random(2031),quality)
   progress(66,'正在合批校舍网格与材质…',{stage:'build',pct:.66,stepPct:.75,ceiling:69})
   await waitFrame()
-  collapseSolidMaterials(meshes,!!winter,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality)
-  compileCampus(world,meshes)
+  collapseSolidMaterials(meshes,!!winter,noise,barkPhoto,maps,grove,anisotropy,walkerCount,quality,barkCache)
+  compileCampus(world,meshes,quality)
   if(winter){
     progress(69,'正在计算屋檐遮挡与路缘积雪…',{stage:'build',pct:.74,stepPct:.82,ceiling:71})
     await waitFrame()

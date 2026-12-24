@@ -132,7 +132,7 @@ export function branchSnow(scene,{snow,flakes},coat,sites=[],rain=false,quality)
   // the East Hall palms. Cluster into 64m spatial cells so off-screen rows
   // frustum-cull cleanly, and use compact geometry on distant campus rows.
   const rngPalm=stream(421),pose=new T.Object3D()
-  const sharedLod=detail<=.5?detail:detail<.95?.52:detail
+  const sharedLod=detail<=.85?.45:detail
   const sharedShadow=detail>=.9
   for(const [variant,id] of [0,2,6].entries()){
     const subset=sites.filter((_,i)=>i%3===variant)
@@ -142,7 +142,7 @@ export function branchSnow(scene,{snow,flakes},coat,sites=[],rain=false,quality)
     g.translate(-x-dx,1.72-h-(id<6?.15:.32),-z-dz)
     const cells=new Map()
     for(const site of subset){
-      const key=`${Math.floor(site[0]/64)},${Math.floor(site[2]/64)}`
+      const key=`${Math.floor(site[0]/160)},${Math.floor(site[2]/160)}`
       let list=cells.get(key)
       if(!list){list=[];cells.set(key,list)}
       list.push(site)

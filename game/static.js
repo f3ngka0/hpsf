@@ -7,7 +7,7 @@ function canBatch(o){
   const g=o.geometry,m=o.material
   return !o.children.length&&!o.isSkinnedMesh&&!o.isInstancedMesh&&!o.morphTargetInfluences&&
     !m.transparent&&!m.positionNode&&m.name!=='lake-water'&&!o.renderOrder&&
-    !g.drawRange.start&&g.drawRange.count===Infinity&&g.attributes.position.count<=32768
+    !g.drawRange.start&&g.drawRange.count===Infinity
 }
 
 function batchKey(o){
@@ -58,19 +58,18 @@ function mergeGroup(world,bounds,list,local,mat,geomRefs,releaseGeom){
   bounds.set(merged,box)
 }
 
-// Bake small opaque, rigid props into neighbourhood batches. Supports
-// position/normal/UV/color layouts, negative-determinant reflections (by
-// flipping triangle winding) and mixed indexed/non-indexed meshes.
-function neighbourhoods(world,bounds,geomRefs,releaseGeom){
+// Bake small opaque and alpha-tested rigid props into neighbourhood batches.
+// Supports position/normal/UV/color layouts, negative-determinant reflections
+// (by flipping triangle winding) and mixed indexed/non-indexed meshes.
+function neighbourhoods(world,bounds,geomRefs,releaseGeom,tile=180){
   const groups=new Map(),center=new T.Vector3()
   for(const [o,box] of bounds){
     const m=o.material,g=o.geometry
-    if(!canBatch(o)||m.name==='eg-lantern-red'||m.alphaTest||m.alphaTestNode||
+    if(!canBatch(o)||m.name==='eg-lantern-red'||
       o.matrixWorld.determinant()===0||
       Object.keys(g.attributes).some(k=>!['position','normal','uv','color'].includes(k)))continue
     if(!g.attributes.normal)g.computeVertexNormals()
     box.getCenter(center)
-    const tile=g.attributes.position.count<1024?128:64
     const key=[m.id,o.layers.mask,o.receiveShadow,o.castShadow,!!g.attributes.uv,!!g.attributes.color,
       tile,Math.floor(center.x/tile),Math.floor(center.z/tile)].join('|')
     if(!groups.has(key))groups.set(key,[])
@@ -85,18 +84,18 @@ function neighbourhoods(world,bounds,geomRefs,releaseGeom){
 
 // Foliage wind sway (bendWind) is purely world-space, so foliage meshes sharing
 // a material and spatial cell can safely bake into world-space neighbourhood batches.
-function swayBatches(world,swayBounds,geomRefs,releaseGeom){
+function swayBatches(world,swayBounds,geomRefs,releaseGeom,tile=180){
   const groups=new Map(),center=new T.Vector3()
   for(const [o,box] of swayBounds){
     const m=o.material,g=o.geometry
     if(o.children.length||o.isSkinnedMesh||o.isInstancedMesh||o.morphTargetInfluences||
       m.transparent||o.renderOrder||g.drawRange.start||g.drawRange.count!==Infinity||
-      g.attributes.position.count>32768||o.matrixWorld.determinant()===0||
+      o.matrixWorld.determinant()===0||
       Object.keys(g.attributes).some(k=>!['position','normal','uv','color'].includes(k)))continue
     if(!g.attributes.normal)g.computeVertexNormals()
     box.getCenter(center)
     const key=[m.id,o.layers.mask,o.receiveShadow,o.castShadow,!!g.attributes.uv,!!g.attributes.color,
-      128,Math.floor(center.x/128),Math.floor(center.z/128)].join('|')
+      tile,Math.floor(center.x/tile),Math.floor(center.z/tile)].join('|')
     if(!groups.has(key))groups.set(key,[])
     groups.get(key).push(o)
   }
@@ -107,7 +106,7 @@ function swayBatches(world,swayBounds,geomRefs,releaseGeom){
   }
 }
 
-export function compileCampus(world,meshes){
+export function compileCampus(world,meshes,quality=null){
   world.updateMatrixWorld(true)
   const batches=new Map(),bounds=new Map(),swayBounds=new Map(),visible=new Set()
   const geomRefs=new Map()
@@ -150,8 +149,9 @@ export function compileCampus(world,meshes){
     }
     for(const g of oldGeoms)releaseGeom(g)
   }
-  neighbourhoods(world,bounds,geomRefs,releaseGeom)
-  swayBatches(world,swayBounds,geomRefs,releaseGeom)
+  const tile=quality?.id==='low'?240:180
+  neighbourhoods(world,bounds,geomRefs,releaseGeom,tile)
+  swayBatches(world,swayBounds,geomRefs,releaseGeom,tile)
   for(const [o,box] of bounds){
     box.expandByScalar(.01)
     o.intersectsFrustum=frustum=>frustum.intersectsBox(box)
