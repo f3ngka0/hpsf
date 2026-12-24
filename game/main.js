@@ -70,7 +70,8 @@ async function run(){
   let winterPack=null
   if(isWinter){
     document.title='合师漫游 · 冬日初雪'
-    await loadScript('./assets/winter-bundle.js')
+    const wVer=typeof __HEPU_WINTER_VER__!=='undefined'&&__HEPU_WINTER_VER__?`?v=${__HEPU_WINTER_VER__}`:''
+    await loadScript('./assets/winter-bundle.js'+wVer)
     winterPack=window.__HEPU_WINTER__
   }
   const winter=winterPack?winterPack.winterScene(quality):null

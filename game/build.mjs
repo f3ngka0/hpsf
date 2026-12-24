@@ -1,6 +1,7 @@
 import esbuild from 'esbuild'
 import path from 'node:path'
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 
 const __dirname=path.dirname(fileURLToPath(import.meta.url))
@@ -42,13 +43,11 @@ const sharedExternalsPlugin={
   }
 }
 
-await esbuild.build({
-  entryPoints:[path.join(__dirname,'main.js')],
-  bundle:true,
-  minify:true,
-  target:'es2022',
-  outfile:path.join(__dirname,'../assets/after-rain.js'),
-})
+const hashFile=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex').slice(0,8)
+const winterOut=path.join(__dirname,'../assets/winter-bundle.js')
+const mainOut=path.join(__dirname,'../assets/after-rain.js')
+const cssOut=path.join(__dirname,'../assets/after-rain.css')
+const htmlPath=path.join(__dirname,'../index.html')
 
 await esbuild.build({
   entryPoints:[path.join(__dirname,'winter-bundle.js')],
@@ -57,9 +56,29 @@ await esbuild.build({
   target:'es2022',
   loader:{'.webp':'dataurl','.jpeg':'dataurl'},
   plugins:[sharedExternalsPlugin],
-  outfile:path.join(__dirname,'../assets/winter-bundle.js'),
+  outfile:winterOut,
 })
 
-const mainSize=fs.statSync(path.join(__dirname,'../assets/after-rain.js')).size
-const winterSize=fs.statSync(path.join(__dirname,'../assets/winter-bundle.js')).size
-console.log(`Built assets/after-rain.js (${(mainSize/1024).toFixed(1)} KB) + assets/winter-bundle.js (${(winterSize/1024).toFixed(1)} KB)`)
+const winterHash=hashFile(winterOut)
+
+await esbuild.build({
+  entryPoints:[path.join(__dirname,'main.js')],
+  bundle:true,
+  minify:true,
+  target:'es2022',
+  define:{__HEPU_WINTER_VER__:JSON.stringify(winterHash)},
+  outfile:mainOut,
+})
+
+const mainHash=hashFile(mainOut)
+const cssHash=hashFile(cssOut)
+
+let html=fs.readFileSync(htmlPath,'utf8')
+html=html
+  .replace(/href="\.\/assets\/after-rain\.css(?:\?v=[^"]*)?"/,`href="./assets/after-rain.css?v=${cssHash}"`)
+  .replace(/src="\.\/assets\/after-rain\.js(?:\?v=[^"]*)?"/,`src="./assets/after-rain.js?v=${mainHash}"`)
+fs.writeFileSync(htmlPath,html,'utf8')
+
+const mainSize=fs.statSync(mainOut).size
+const winterSize=fs.statSync(winterOut).size
+console.log(`Built assets/after-rain.js (${(mainSize/1024).toFixed(1)} KB, v=${mainHash}) + assets/winter-bundle.js (${(winterSize/1024).toFixed(1)} KB, v=${winterHash})`)

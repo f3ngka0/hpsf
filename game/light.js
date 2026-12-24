@@ -113,10 +113,11 @@ function fastCloudTexture(rng){
   return tex
 }
 
-function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra){
+function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra,cameraFar=1050){
   const r=random(11)
   const mat=new T.MeshBasicNodeMaterial({side:T.BackSide,depthWrite:false,fog:false})
   const marchSteps=quality.cloudSteps??48
+  const safeMaxRadius=Math.max(300,(cameraFar||1050)*.72)
   let skyCache=null
   if(quality.clouds==='fast'||marchSteps<=0){
     // Zero-3D-raymarch crisp 2-layer sunlit cumulus sky (0.15ms GPU, razor sharp at native DPR).
@@ -147,7 +148,7 @@ function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra){
       })
       return vec4(col,1)
     })()
-    const mesh=new T.Mesh(new T.SphereGeometry(560,32,20),mat)
+    const mesh=new T.Mesh(new T.SphereGeometry(Math.min(560,safeMaxRadius),32,20),mat)
     mesh.frustumCulled=false
     mesh.renderOrder=100
     mesh.userData.skyCache=null
@@ -261,7 +262,7 @@ function cloudSky(sun,winter,quality=QUALITY_PRESETS.ultra){
       return cloudSampleAt(dir)
     })()
   }
-  const mesh=new T.Mesh(new T.SphereGeometry(580,40,24),mat)
+  const mesh=new T.Mesh(new T.SphereGeometry(Math.min(580,safeMaxRadius),40,24),mat)
   // Opaque depth rejects sky shading behind the campus; never frustum-cull the sky dome.
   mesh.frustumCulled=false
   mesh.renderOrder=100
@@ -313,7 +314,7 @@ export function lighting(scene,camera,renderer,grid,winter,quality=QUALITY_PRESE
   sun.shadow.normalBias=winter?.018:.03
   sun.shadow.bias=winter?-.000067:-.00012
   sun.shadow.radius=shSize>=4096?2.2:1.75
-  const sky=cloudSky(sun,winter,quality),afternoon=hepuSun()
+  const sky=cloudSky(sun,winter,quality,camera.far),afternoon=hepuSun()
   const skyCache=sky.userData.skyCache
   scene.add(sun,sun.target,fill,sky)
   scene.fog=new T.FogExp2(0xc3d6e0,fogDensity(storm.value))
