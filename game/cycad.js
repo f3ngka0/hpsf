@@ -70,6 +70,7 @@ export function frond(age,rng,detail=1){
   return g
 }
 export function cycads(world,wind,wet,rng,quality){
+  if(quality?.coarseFlora)return {sample(){},finish(){}}
   const detail=quality?.floraDetail??.7
   const castSh=quality?.id!=='low'
   const groups=new Map()

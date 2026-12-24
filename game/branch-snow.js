@@ -105,8 +105,61 @@ export function whorls(){
   return out
 }
 
+// Compact, full-silhouette palm crown matching the original GLB palm-frond-* style
+// (~360 tris/tree vs ~15,000 tris for procedural pinnae) used for placeholder trunks in coarseFlora mode.
+function coarsePalmCrown(rngSeed=421){
+  const rng=stream(rngSeed)
+  const pos=[],color=[],frond=[],faces=[]
+  const palette=[0x6d913c,0x497131,0x315429].map(c=>new T.Color(c))
+  const count=22,segs=4
+  for(let i=0;i<count;i++){
+    const layer=i<6?0:i<14?1:2
+    const age=layer/2*.85+rng()*.15
+    const a=i*2.39996+(rng()-.5)*.28
+    const ca=Math.cos(a),sa=Math.sin(a)
+    const span=(layer===0?2.6:layer===1?3.45:3.15)*(.88+rng()*.2)
+    const arch=layer===0?1.9:layer===1?1.05:.35
+    const drop=layer===0?.75:layer===1?1.85:2.55
+    const baseY=.22-layer*.26
+    const bend=(rng()-.5)*.38
+    const tint=palette[layer]
+    const phase=rng()*6.28
+    const light=.88+rng()*.24
+    const baseIdx=pos.length/3
+    for(let k=0;k<=segs;k++){
+      const t=k/segs
+      const dist=span*t
+      const cx=ca*dist-sa*bend*t*t
+      const cz=sa*dist+ca*bend*t*t
+      const cy=baseY+arch*Math.sin(t*Math.PI*.82)-drop*t*t
+      const w=(.14+.62*Math.sin(t*Math.PI*.88))*(t===segs?.22:1)*(layer===0?.85:1)
+      const droop=.06+.22*Math.sin(t*Math.PI)
+      for(let j=-1;j<=1;j++){
+        const off=j*w
+        const px=cx-sa*off,pz=cz+ca*off
+        const py=cy-(j===0?-.05:droop)
+        pos.push(px,py,pz)
+        const shade=light*(j===0?1.12:.92)*(0.78+0.26*t)
+        color.push(tint.r*shade,tint.g*shade,tint.b*shade)
+        frond.push(t*t*(.22+.14*age),phase,j===0?.015*(1-t):0,-.1)
+      }
+      if(k>0){
+        const r0=baseIdx+(k-1)*3,r1=baseIdx+k*3
+        faces.push(r0,r0+1,r1, r0+1,r1+1,r1, r0+1,r0+2,r1+1, r0+2,r1+2,r1+1)
+      }
+    }
+  }
+  const g=new T.BufferGeometry()
+  for(const [name,data,n] of [['position',pos,3],['color',color,3],['frond',frond,4]])
+    g.setAttribute(name,new T.Float32BufferAttribute(data,n))
+  g.setIndex(faces)
+  g.computeVertexNormals()
+  return g
+}
+
 export function branchSnow(scene,{snow,flakes},coat,sites=[],rain=false,quality){
   const detail=quality?.floraDetail??1
+  const coarse=!!quality?.coarseFlora
   const castPalmShadow=quality?.id!=='low'
   const anchors=[],mat=new T.MeshStandardNodeMaterial({vertexColors:true,side:T.DoubleSide})
   const f=attribute('frond','vec4')
@@ -120,26 +173,30 @@ export function branchSnow(scene,{snow,flakes},coat,sites=[],rain=false,quality)
     mesh.name=name
     scene.add(mesh)
   }
-  const eastCrowns=profiles.map((_,i)=>palmCrown(i,anchors,detail))
-  const mergedEast=mergeGeometries(eastCrowns)
-  if(mergedEast){
-    eastCrowns.forEach(g=>g.dispose())
-    plant(new T.Mesh(mergedEast,mat),'东廊 · 王棕',castPalmShadow)
-  }else{
-    eastCrowns.forEach((g,i)=>plant(new T.Mesh(g,mat),'东廊 · 王棕 '+i,castPalmShadow))
+  if(!coarse){
+    const eastCrowns=profiles.map((_,i)=>palmCrown(i,anchors,detail))
+    const mergedEast=mergeGeometries(eastCrowns)
+    if(mergedEast){
+      eastCrowns.forEach(g=>g.dispose())
+      plant(new T.Mesh(mergedEast,mat),'东廊 · 王棕',castPalmShadow)
+    }else{
+      eastCrowns.forEach((g,i)=>plant(new T.Mesh(g,mat),'东廊 · 王棕 '+i,castPalmShadow))
+    }
   }
   // Three shared ages retain the scale, handedness and hue variation of
-  // the East Hall palms. Cluster into 64m spatial cells so off-screen rows
-  // frustum-cull cleanly, and use compact geometry on distant campus rows.
+  // the East Hall palms. Cluster into 160m spatial cells so off-screen rows
+  // frustum-cull cleanly. In coarseFlora mode use compact frond fans matching
+  // the preserved GLB palm crowns for placeholder trunks.
   const rngPalm=stream(421),pose=new T.Object3D()
   const sharedLod=detail<=.85?.45:detail
   const sharedShadow=detail>=.9
-  for(const [variant,id] of [0,2,6].entries()){
-    const subset=sites.filter((_,i)=>i%3===variant)
+  const variants=coarse?[0]:[0,2,6]
+  for(const [variant,id] of variants.entries()){
+    const subset=coarse?sites:sites.filter((_,i)=>i%3===variant)
     if(!subset.length)continue
     const [x,z,h,,dx,dz,r]=profiles[id]
-    const g=palmCrown(id,null,sharedLod)
-    g.translate(-x-dx,1.72-h-(id<6?.15:.32),-z-dz)
+    const g=coarse?coarsePalmCrown(421+id):palmCrown(id,null,sharedLod)
+    if(!coarse)g.translate(-x-dx,1.72-h-(id<6?.15:.32),-z-dz)
     const cells=new Map()
     for(const site of subset){
       const key=`${Math.floor(site[0]/160)},${Math.floor(site[2]/160)}`
@@ -151,15 +208,15 @@ export function branchSnow(scene,{snow,flakes},coat,sites=[],rain=false,quality)
     for(const list of cells.values()){
       const row=new T.InstancedMesh(g,mat,list.length)
       list.forEach(([sx,sy,sz],i)=>{
-        const size=Math.min(3.46,1.54+sy*.117)*(.9+rngPalm()*.14)/r
+        const size=coarse?(.92+rngPalm()*.22):(Math.min(3.46,1.54+sy*.117)*(.9+rngPalm()*.14)/r)
         pose.position.set(sx,sy,sz)
         pose.rotation.set(0,rngPalm()*6.283,0)
-        pose.scale.set(size,size*(.76+rngPalm()*.25),size)
+        pose.scale.set(size,size*(.78+rngPalm()*.24),size)
         pose.updateMatrix()
         row.setMatrixAt(i,pose.matrix)
       })
       row.computeBoundingSphere()
-      plant(row,`校园 · 共享王棕 ${variant}-${cellIdx++}`,sharedShadow)
+      plant(row,`校园 · 共享王棕 ${variant}-${cellIdx++}`,coarse?castPalmShadow&&quality?.id==='high':sharedShadow)
     }
   }
   if(rain)return ()=>{}

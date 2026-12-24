@@ -20,9 +20,10 @@ function spray(){
 }
 
 export function canopy(world,atlas,wind,wet,random,options){
-  if(!atlas?.map){const noop=()=>{};noop.finish=()=>{};return noop}
+  if(!atlas?.map||options?.skipAll){const noop=()=>{};noop.finish=()=>{};return noop}
   const batch=!!options?.batch
   const skipHedges=!!options?.skipHedges
+  const skipWestCrowns=!!options?.skipWestCrowns
   const density=options?.density??1
   const sizeBoost=density<.99?Math.min(1.24,1/Math.sqrt(Math.max(.25,density))):1
   const castTreeShadow=options?.castTreeShadow!==false
@@ -51,6 +52,7 @@ export function canopy(world,atlas,wind,wet,random,options){
   const tmpMat=new Float32Array(16),tmpCol=[0,0,0]
   const sample=(o,points,idx)=>{
     const match=crown.exec(o.userData.name||o.name)
+    if(skipWestCrowns&&match)return
     if(skipHedges&&!match)return
     const coarse=/^leaf-(light|mid|dark)$/.test(o.material.name)
     const clipped=/^(final-hedge|garden-foliage-\d|hedge-.+|tb-hedge-.+|spt-shrub-dark|drm-leaf|lake-hedge|canopy-(ave|drm|cen)-leaf-.+)$/.test(o.material.name)

@@ -482,6 +482,8 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   const leaves=canopy(world,source('flora-card-broadleaf-m'),wind,wet,random(1729),{
     batch:true,density:quality.floraDetail??1,castTreeShadow:quality.id!=='low',
     skipHedges:!!quality.skipHedgeSprays,
+    skipWestCrowns:!!quality.coarseFlora,
+    skipAll:!!quality.coarseFlora,
   })
   const barkPhoto=source('palm-ave-bark')?.map||source('palm-royal-bark')?.map
   const pos=new Float32Array(count*3),indices=new Uint32Array(indexCount),surface=new Uint16Array(indexCount/3)
@@ -490,7 +492,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
   for(let j=0;j<meshes.length;j++){
     if(j%180===0){const r=j/meshes.length;progress(45+Math.floor(r*13),`正在构建建筑与植被 (${j} / ${meshes.length})`,{stage:'build',pct:r*.42,stepPct:r,ceiling:59});await waitFrame()}
     const {o,solid}=meshes[j],m=o.material,n=m.name
-    if(!solid&&quality.id!=='low'&&(quality.floraDetail??1)>.45&&/^flora-card-broadleaf-/.test(n)&&!trackFan(o))splitSprays(o,random(1487+j))
+    if(!solid&&!quality.coarseFlora&&quality.id!=='low'&&(quality.floraDetail??1)>.45&&/^flora-card-broadleaf-/.test(n)&&!trackFan(o))splitSprays(o,random(1487+j))
     const g=o.geometry,p=g.attributes.position
     const pts=solid?pos.subarray(at*3,(at+p.count)*3):new Float32Array(3*p.count)
     for(let i=0;i<p.count;i++)pt.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).toArray(pts,i*3)
@@ -504,7 +506,7 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
       }
     }
     if(winter)surveyNight(winter.plan,o,pts,idx)
-    const hideFrond=/^palm-frond-(light|mid|dark)$/.test(n)||winter&&/^spt-pine-leaf-[ab]$/.test(n)
+    const hideFrond=(!quality.coarseFlora&&/^palm-frond-(light|mid|dark)$/.test(n))||winter&&/^spt-pine-leaf-[ab]$/.test(n)
     if(voxels&&o.visible&&!hideFrond)voxelize(voxels,pts,idx,n,m.color)
     const row=avenue.exec(o.name)
     if(row){
@@ -533,8 +535,16 @@ export async function prepare(world,progress,winter,quality=QUALITY_PRESETS.ultr
     o.castShadow=!flatNoShadow.test(n)
   }
   for(const {tips,leaves} of oldCrowns.values())if(tips.length&&leaves.length){
-    sites.push(...tips)
-    for(const o of leaves)o.visible=false
+    if(quality.coarseFlora){
+      const leafTris=leaves.reduce((s,o)=>s+Math.floor((o.geometry.index?.count??o.geometry.attributes.position.count)/3),0)
+      if(leafTris<=16){
+        sites.push(...tips)
+        for(const o of leaves)o.visible=false
+      }
+    }else{
+      sites.push(...tips)
+      for(const o of leaves)o.visible=false
+    }
   }
   progress(59,'正在铺设草地与灌木花坛…',{stage:'build',pct:.48,stepPct:.25,ceiling:62})
   await waitFrame()
